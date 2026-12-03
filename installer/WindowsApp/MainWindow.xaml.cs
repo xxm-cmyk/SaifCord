@@ -9,6 +9,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using Microsoft.Win32;
 
 namespace SaifCord.Setup;
 
@@ -28,12 +29,17 @@ public partial class MainWindow : Window
         MouseMove += (_, e) => _mouse = e.GetPosition(GridCanvas);
         CompositionTarget.Rendering += AnimateGrid;
         Log("مرحباً بك في مثبّت SaifCord المستقل.");
-        Log("اختر تثبيت أو إصلاح أو إزالة للمتابعة.");
+        Log("اختر نسخة Discord، ثم اختر تثبيت أو إصلاح أو إزالة.");
+        Log("يدعم المثبّت Stable وPTB وCanary والمسارات المخصصة.");
     }
 
     private static string PayloadDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SaifCord", "InstallerPayload");
 
+    private string SelectedBranch =>
+        (ClientVersionBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "stable";
+
+    private string SelectedInstallPath => InstallPathBox.Text.Trim();
 
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int valueSize);
@@ -43,13 +49,11 @@ public partial class MainWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
 
-        // Retain native Windows caption controls while blending the caption into the app surface.
         var darkMode = 1;
         _ = DwmSetWindowAttribute(hwnd, 20, ref darkMode, sizeof(int));
         _ = DwmSetWindowAttribute(hwnd, 19, ref darkMode, sizeof(int));
 
-        // Explicit caption colors are supported on Windows 11; older versions ignore them.
-        var captionColor = 0x00090C08;
+        var captionColor = 0x00180D08;
         var textColor = 0x00F3F7F2;
         _ = DwmSetWindowAttribute(hwnd, 35, ref captionColor, sizeof(int));
         _ = DwmSetWindowAttribute(hwnd, 36, ref textColor, sizeof(int));
@@ -69,7 +73,7 @@ public partial class MainWindow : Window
                 Height = 2,
                 RadiusX = 0.5,
                 RadiusY = 0.5,
-                Fill = new SolidColorBrush(Color.FromRgb(54, 232, 121)),
+                Fill = new SolidColorBrush(Color.FromRgb(57, 123, 255)),
                 Opacity = 0.12
             };
             Canvas.SetLeft(square, x);
@@ -105,6 +109,7 @@ public partial class MainWindow : Window
     {
         _busy = busy;
         InstallButton.IsEnabled = RepairButton.IsEnabled = UninstallButton.IsEnabled = KillButton.IsEnabled = !busy;
+        ClientVersionBox.IsEnabled = BrowsePathButton.IsEnabled = InstallPathBox.IsEnabled = !busy;
         ActivityBar.IsIndeterminate = busy;
         await Task.CompletedTask;
     }
@@ -112,44 +117,77 @@ public partial class MainWindow : Window
     private async Task<bool> ConfirmDiscordClose()
     {
         var answer = MessageBox.Show(
-            "سيتم إغلاق جميع نوافذ وعمليات Discord وSaifCord المفتوحة. احفظ عملك أولاً. هل تريد المتابعة؟",
+            "سيتم إغلاق نسخة Discord المحددة فقط. احفظ عملك أولاً. هل تريد المتابعة؟",
             "تأكيد إغلاق Discord", MessageBoxButton.YesNo, MessageBoxImage.Warning);
         return answer == MessageBoxResult.Yes;
     }
 
-    private static string[] DiscordProcessNames =>
-        ["Discord", "DiscordPTB", "DiscordCanary", "SaifCord"];
+    private string[] GetTargetProcessNames()
+    {
+        return SelectedBranch switch
+        {
+            "ptb" => ["DiscordPTB"],
+            "canary" => ["DiscordCanary"],
+            "custom" => ["Discord", "DiscordPTB", "DiscordCanary"],
+            _ => ["Discord"]
+        };
+    }
+
+    private bool IsTargetProcess(Process process)
+    {
+        if (SelectedBranch != "custom") return true;
+        if (string.IsNullOrWhiteSpace(SelectedInstallPath)) return false;
+
+        try
+        {
+            var executable = process.MainModule?.FileName;
+            if (string.IsNullOrWhiteSpace(executable)) return false;
+            var selected = Path.GetFullPath(SelectedInstallPath)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return executable.StartsWith(selected + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(Path.GetDirectoryName(executable)?.TrimEnd(Path.DirectorySeparatorChar), selected, StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return false; }
+    }
+
+    private IEnumerable<Process> GetTargetProcesses()
+    {
+        foreach (var name in GetTargetProcessNames())
+        {
+            foreach (var process in Process.GetProcessesByName(name))
+            {
+                if (IsTargetProcess(process)) yield return process;
+                else process.Dispose();
+            }
+        }
+    }
 
     private async Task CloseDiscordProcesses()
     {
-        foreach (var name in DiscordProcessNames)
+        var processes = GetTargetProcesses().ToList();
+        foreach (var process in processes)
         {
-            foreach (var process in Process.GetProcessesByName(name))
+            try
             {
-                try
-                {
-                    if (process.MainWindowHandle != IntPtr.Zero)
-                        process.CloseMainWindow();
-                }
-                catch { }
+                if (process.MainWindowHandle != IntPtr.Zero)
+                    process.CloseMainWindow();
             }
+            catch { }
         }
 
-        await Task.Delay(2200);
-        foreach (var name in DiscordProcessNames)
+        await Task.Delay(1800);
+        foreach (var process in processes)
         {
-            foreach (var process in Process.GetProcessesByName(name))
+            try
             {
-                try
-                {
-                    if (!process.HasExited)
-                        process.Kill(entireProcessTree: true);
-                }
-                catch (Exception ex)
-                {
-                    Log($"تعذّر إغلاق إحدى عمليات {name}: {ex.Message}");
-                }
+                if (!process.HasExited)
+                    process.Kill(entireProcessTree: true);
             }
+            catch (Exception ex)
+            {
+                Log($"تعذّر إغلاق إحدى عمليات Discord: {ex.Message}");
+            }
+            finally { process.Dispose(); }
         }
     }
 
@@ -178,19 +216,40 @@ public partial class MainWindow : Window
     private async Task RunInstaller(bool uninstall)
     {
         if (_busy) return;
+
+        var branch = SelectedBranch;
+        var selectedPath = SelectedInstallPath;
+        if (branch == "custom" && string.IsNullOrWhiteSpace(selectedPath))
+        {
+            Log("اختر مجلد Discord أولاً عند استخدام المسار المخصص.");
+            MessageBox.Show("حدد مجلد تثبيت Discord قبل المتابعة.", "المسار مطلوب",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (!string.IsNullOrWhiteSpace(selectedPath) && !Directory.Exists(selectedPath))
+        {
+            Log("المسار المحدد غير موجود: " + selectedPath);
+            MessageBox.Show("المجلد المحدد غير موجود. تأكد من المسار وحاول مرة ثانية.",
+                "مسار غير صحيح", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
         if (!await ConfirmDiscordClose()) return;
 
         await SetBusy(true);
         try
         {
+            Log($"النسخة المختارة: {branch.ToUpperInvariant()}");
+            Log(string.IsNullOrWhiteSpace(selectedPath)
+                ? "سيتم البحث عن مسار النسخة تلقائياً."
+                : "المسار المحدد: " + selectedPath);
             Log(uninstall ? "بدء إزالة SaifCord واستعادة Discord..." : "بدء تجهيز ملفات SaifCord...");
             await CloseDiscordProcesses();
             ExtractPayload();
 
             var node = Path.Combine(PayloadDirectory, "node.exe");
             var script = Path.Combine(PayloadDirectory, "install.mjs");
-            var args = uninstall ? $"\"{script}\" --uninstall --branch stable" : $"\"{script}\" --branch stable";
-            var start = new ProcessStartInfo(node, args)
+            var start = new ProcessStartInfo(node)
             {
                 UseShellExecute = false,
                 CreateNoWindow = true,
@@ -198,6 +257,15 @@ public partial class MainWindow : Window
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            start.ArgumentList.Add(script);
+            start.ArgumentList.Add("--branch");
+            start.ArgumentList.Add(branch);
+            if (!string.IsNullOrWhiteSpace(selectedPath))
+            {
+                start.ArgumentList.Add("--path");
+                start.ArgumentList.Add(selectedPath);
+            }
+            if (uninstall) start.ArgumentList.Add("--uninstall");
 
             using var process = new Process { StartInfo = start };
             process.OutputDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Dispatcher.Invoke(() => Log(e.Data)); };
@@ -210,7 +278,7 @@ public partial class MainWindow : Window
             if (process.ExitCode == 0)
             {
                 Log(uninstall ? "اكتملت الإزالة واستعادة Discord الأصلي." : "اكتمل تثبيت SaifCord بنجاح.");
-                MessageBox.Show(uninstall ? "تمت إزالة SaifCord واستعادة Discord." : "تم تثبيت SaifCord. افتح Discord لتطبيق التغييرات.",
+                MessageBox.Show(uninstall ? "تمت إزالة SaifCord واستعادة Discord." : "تم تثبيت SaifCord. افتح نسخة Discord المختارة لتطبيق التغييرات.",
                     "SaifCord", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else
@@ -232,24 +300,56 @@ public partial class MainWindow : Window
     }
 
     private async void InstallButton_Click(object sender, RoutedEventArgs e) => await RunInstaller(false);
+
     private async void RepairButton_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show("سيُعاد تطبيق ملفات SaifCord على Discord. هل تريد المتابعة؟",
+        if (MessageBox.Show("سيُعاد تطبيق ملفات SaifCord على نسخة Discord المحددة فقط. هل تريد المتابعة؟",
             "إصلاح SaifCord", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             await RunInstaller(false);
     }
+
     private async void UninstallButton_Click(object sender, RoutedEventArgs e) => await RunInstaller(true);
 
     private async void KillButton_Click(object sender, RoutedEventArgs e)
     {
+        if (SelectedBranch == "custom" && string.IsNullOrWhiteSpace(SelectedInstallPath))
+        {
+            Log("حدد مسار النسخة المخصصة قبل محاولة إغلاقها.");
+            return;
+        }
         if (!await ConfirmDiscordClose()) return;
         await SetBusy(true);
         try
         {
             await CloseDiscordProcesses();
-            Log("تم إرسال طلب إغلاق لجميع عمليات Discord وSaifCord.");
+            Log("تم التعامل مع عمليات نسخة Discord المحددة فقط.");
         }
         finally { await SetBusy(false); }
+    }
+
+    private void BrowsePathButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "اختر مجلد تثبيت Discord",
+            Multiselect = false
+        };
+        if (Directory.Exists(InstallPathBox.Text))
+            dialog.InitialDirectory = InstallPathBox.Text;
+        if (dialog.ShowDialog(this) == true)
+        {
+            InstallPathBox.Text = dialog.FolderName;
+            Log("تم تحديد المسار: " + dialog.FolderName);
+        }
+    }
+
+    private void ClientVersionBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        var branch = SelectedBranch;
+        Log("تم اختيار نسخة " + branch.ToUpperInvariant() + ".");
+        if (branch == "custom")
+            Log("حدد مجلد النسخة يدوياً من زر استعراض.");
     }
 
     private void SettingsButton_Click(object sender, RoutedEventArgs e) => SettingsOverlay.Visibility = Visibility.Visible;
