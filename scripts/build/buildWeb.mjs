@@ -161,7 +161,10 @@ async function buildExtension(target, files) {
         "dist/Equicord.css": await readFile("dist/browser/extension.css"),
         ...await loadDir("dist/browser/vendor/monaco", "dist/browser/"),
         ...Object.fromEntries(await Promise.all(files.map(async f => {
-            let content = await readFile(join("browser", f));
+            // Keep the branded source filename in the repository while emitting
+            // the icon.png filename required by browser extension manifests.
+            const sourceFile = f === "icon.png" ? "SaifCord.png" : f;
+            let content = await readFile(join("browser", sourceFile));
             if (f.startsWith("manifest")) {
                 const json = JSON.parse(content.toString("utf-8"));
                 json.version = VERSION;
