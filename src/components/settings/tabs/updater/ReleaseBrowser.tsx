@@ -1,6 +1,6 @@
 /*
- * SaudiCord, an Arabic-first Discord client mod
- * Copyright (c) 2026 SaudiCord contributors
+ * SaifCord, an Arabic-first Discord client mod
+ * Copyright (c) 2026 SaifCord contributors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -12,7 +12,7 @@ import { Span } from "@components/Span";
 import { t } from "@utils/esharqI18n";
 import { React } from "@webpack/common";
 
-const RELEASES_API = "https://api.github.com/repos/xxm-cmyk/SaudiCord/releases?per_page=12";
+const RELEASES_API = "https://api.github.com/repos/xxm-cmyk/SaifCord/releases?per_page=12";
 
 interface ReleaseAsset {
     name: string;
@@ -62,7 +62,7 @@ export default function ReleaseBrowser() {
             const data = await response.json() as GitHubRelease[];
             setReleases(data.filter(release => !release.draft));
         } catch (err) {
-            console.error("[SaudiCord] Failed to load releases", err);
+            console.error("[SaifCord] Failed to load releases", err);
             setError(true);
         } finally {
             setLoading(false);
@@ -77,7 +77,7 @@ export default function ReleaseBrowser() {
         <Flex flexDirection="column" gap="0.75em">
             <Flex style={{ alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                 <Paragraph color="text-subtle">
-                    {t("الإصدارات المنشورة من مستودع سعودي كورد الرسمي.", "Published versions from the official SaudiCord repository.")}
+                    {t("الإصدارات المنشورة من مستودع SaifCord الرسمي.", "Published versions from the official SaifCord repository.")}
                 </Paragraph>
                 <Button variant="link" onClick={() => void loadReleases()} disabled={loading}>
                     {loading
@@ -99,7 +99,7 @@ export default function ReleaseBrowser() {
             )}
 
             {releases?.map((release, index) => {
-                const installer = release.assets.find(asset => asset.name === "SaudiCord-Setup.exe");
+                const installer = release.assets.find(asset => asset.name === "SaifCord-Setup.exe");
                 const title = release.name || release.tag_name;
                 const date = release.published_at
                     ? new Date(release.published_at).toLocaleDateString("ar-SA", {
