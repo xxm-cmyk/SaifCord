@@ -28,6 +28,7 @@ import { buttons as userAreaButtons, UserAreaButton, UserAreaRenderProps } from 
 import ErrorBoundary from "@components/ErrorBoundary";
 import { openPluginModal } from "@components/settings";
 import { settingsPanelButtons, SettingsPanelTooltipButton } from "@plugins/philsPluginLibrary";
+import { SAIFCORD_LOGO } from "@components/settings/esharqLogo";
 import { EquicordDevs } from "@utils/constants";
 import { t } from "@utils/esharqI18n";
 import { Logger } from "@utils/Logger";
@@ -62,7 +63,7 @@ import { comboFromEvent, hasModifier, matchesCombo, prettyCombo } from "./hotkey
  *
  * ## وضع التخفّي
  *
- * اختصار يُخفي **كل شيء** — الحقيبة وصندوق أدوات إشراق معهما — فتبدو النافذة
+ * اختصار يُخفي **كل شيء** — الحقيبة وصندوق أدوات SaifCord معهما — فتبدو النافذة
  * ديسكورد رسمياً. والضغطة الثانية تُعيد كل شيء كما كان.
  *
  * 🔴 ولأنّه يُخفي مفتاحه نفسه، يمتنع تشغيله ما لم يكن هناك اختصار مسجَّل،
@@ -77,32 +78,22 @@ const STORE_KEY = "Esharq_Backpack_pinned_v2";
 /** حالة التخفّي تعبر إعادة التشغيل، وإلّا عاد الزحام لمن أراد نافذةً نظيفة دائماً. */
 const STEALTH_KEY = "Esharq_Backpack_stealth";
 
-/** صندوق أدوات إشراق يبقى ظاهراً افتراضياً: هو باب الإعدادات كلّه. */
+/** صندوق أدوات SaifCord يبقى ظاهراً افتراضياً: هو باب الإعدادات كلّه. */
 const DEFAULT_PINNED = ["headerBar:EquicordToolbox"];
 
 // ─── الشعار ───────────────────────────────────────────────────────────────────
 
 /**
- * سداسية إشراق وحرف E — **الشعار نفسه** الذي يحمله صندوق الأدوات، بلا فرق.
+ * شعار SaifCord — **الشعار نفسه** الذي يحمله صندوق الأدوات، بلا فرق.
  *
  * ويأخذ لونه من `currentColor` فيتبع حالة الزرّ في لوحة الحساب (عادي ·
  * مُمرَّر · مفتوح) كبقيّة أزرارها، بلا لون مثبَّت يشذّ عنها.
  */
-export function EsharqMark(props: React.SVGProps<SVGSVGElement>) {
+export function SaifCordMark(props: React.SVGProps<SVGSVGElement>) {
     const { width = 20, height = 20, ...rest } = props;
     return (
         <svg viewBox="0 0 24 24" width={width} height={height} {...rest}>
-            <path
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-                d="M12 2.6 20.1 7.3v9.4L12 21.4 3.9 16.7V7.3Z"
-            />
-            <path
-                fill="currentColor"
-                d="M15.4 8.2H9.9c-1 0-1.6.5-1.6 1.4v4.8c0 .9.6 1.4 1.6 1.4h5.5v-1.7h-5.2v-1.3h4.6v-1.6H10.2V9.9h5.2Z"
-            />
+            <image href={SAIFCORD_LOGO} x="1" y="1" width="22" height="22" preserveAspectRatio="xMidYMid meet" />
         </svg>
     );
 }
@@ -600,7 +591,7 @@ function BackpackButton(props: UserAreaRenderProps) {
                             count > 0 ? `الحقيبة — ${count} زرّاً` : "الحقيبة",
                             count > 0 ? `Backpack — ${count} buttons` : "Backpack"
                         )}
-                        icon={<EsharqMark className={props.iconForeground} />}
+                        icon={<SaifCordMark className={props.iconForeground} />}
                         onClick={() => setOpen(value => !value)}
                         onContextMenu={event => {
                             event.preventDefault();
@@ -635,7 +626,7 @@ export default definePlugin({
     settings,
 
     userAreaButton: {
-        icon: EsharqMark,
+        icon: SaifCordMark,
         render: BackpackButton,
         // إلى يمين المايك مباشرةً: أوّل ما تصل إليه اليد بعده.
         priority: 10
