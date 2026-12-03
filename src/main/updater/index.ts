@@ -25,6 +25,10 @@ import { serializeErrors } from "./common";
 
 if (!IS_UPDATER_DISABLED) {
     require(IS_STANDALONE ? "./http" : "./git");
+
+    // Signed .sf packages replace only the standalone SaifCord desktop payload.
+    // They do not update Discord itself or the Equibop/Vesktop shell.
+    if (IS_STANDALONE && IS_DISCORD_DESKTOP) require("./sf");
 } else {
     ipcMain.handle(IpcEvents.GET_REPO, serializeErrors(() => `https://github.com/${gitRemote}`));
     ipcMain.handle(IpcEvents.GET_UPDATES, serializeErrors(() => []));
