@@ -180,7 +180,7 @@ async function applyVerifiedPackage() {
     const logPath = join(packageDirectory, "sf-update.log");
     const scriptPath = join(packageDirectory, `apply-sf-${randomUUID()}.ps1`);
     const expectedHash = pendingPackage.sha256;
-    
+
     // Base64 keeps filesystem paths out of PowerShell source syntax.
     const script = `
 $ErrorActionPreference = "Stop"
