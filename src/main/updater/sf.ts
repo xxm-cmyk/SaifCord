@@ -180,8 +180,7 @@ async function applyVerifiedPackage() {
     const logPath = join(packageDirectory, "sf-update.log");
     const scriptPath = join(packageDirectory, `apply-sf-${randomUUID()}.ps1`);
     const expectedHash = pendingPackage.sha256;
-    const waitPid = process.pid;
-
+    
     // Base64 keeps filesystem paths out of PowerShell source syntax.
     const script = `
 $ErrorActionPreference = "Stop"
@@ -191,7 +190,8 @@ $backup = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(
 $exe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(executablePath)}"))
 $log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(logPath)}"))
 $expectedHash = "${expectedHash}"
-$waitPid = ${waitPid}
+$processNames = @("Discord", "DiscordPTB", "DiscordCanary", "SaifCord")
+$deadline = (Get-Date).AddMinutes(2)
 
 function Write-UpdateLog([string]$message) {
     Add-Content -LiteralPath $log -Value ("[" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "] " + $message)
@@ -199,7 +199,10 @@ function Write-UpdateLog([string]$message) {
 
 try {
     Write-UpdateLog "Waiting for SaifCord to exit."
-    while (Get-Process -Id $waitPid -ErrorAction SilentlyContinue) {
+    while (Get-Process -Name $processNames -ErrorAction SilentlyContinue) {
+        if ((Get-Date) -gt $deadline) {
+            throw "Discord is still running. Close all Discord branches and retry."
+        }
         Start-Sleep -Milliseconds 400
     }
 
@@ -213,20 +216,16 @@ try {
     }
 
     $hadTarget = Test-Path -LiteralPath $target -PathType Leaf
-    if ($hadTarget) {
-        Copy-Item -LiteralPath $target -Destination $backup -Force
-    }
-
     try {
-        if (Test-Path -LiteralPath $target) {
-            Remove-Item -LiteralPath $target -Force
+        if ($hadTarget) {
+            Move-Item -LiteralPath $target -Destination $backup -Force
         }
         Move-Item -LiteralPath $stage -Destination $target -Force
         Write-UpdateLog "SaifCord payload replaced successfully."
     } catch {
         if ($hadTarget -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
             if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
-            Copy-Item -LiteralPath $backup -Destination $target -Force
+            Move-Item -LiteralPath $backup -Destination $target -Force
             Write-UpdateLog "Previous payload restored after update failure."
         }
         throw
