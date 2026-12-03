@@ -40,6 +40,8 @@ export const enum IpcEvents {
     GET_REPO = "VencordGetRepo",
     UPDATE = "VencordUpdate",
     BUILD = "VencordBuild",
+    SAIFCORD_SF_PICK = "SaifCordSfPick",
+    SAIFCORD_SF_APPLY = "SaifCordSfApply",
     OPEN_MONACO_EDITOR = "VencordOpenMonacoEditor",
     GET_MONACO_THEME = "VencordGetMonacoTheme",
 
