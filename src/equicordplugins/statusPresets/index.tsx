@@ -146,6 +146,34 @@ export default definePlugin({
                 replace: "$1,$self.render()"
             }
         },
+        // Equicord upstream fix (b946ac2): Discord moved the status menu nodes.
+        // Keep the legacy patch above for clients that still expose the older shape.
+        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /\}\)\}\),.{0,100}children:\[\i,\i,\i/,
+                replace: "        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /(popoutContainerRef:\i,forceOpen:\i\}\))(?=\])/,
+                replace: "$1,$self.render()"
+            }
+        },,$self.render()"
+            }
+        },
+        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /\.TAKE_ACTION\),\i\(\)\},ref:\i\}\),\i,\i,\i,\i/,
+                replace: "        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /(popoutContainerRef:\i,forceOpen:\i\}\))(?=\])/,
+                replace: "$1,$self.render()"
+            }
+        },,$self.render()"
+            }
+        },
         {
             find: "#{intl::MORE_OPTIONS}),...",
             replacement: {
