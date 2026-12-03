@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using Path = System.IO.Path;
 using System.Reflection;
+using System.Text;
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows;
@@ -255,7 +256,9 @@ public partial class MainWindow : Window
                 CreateNoWindow = true,
                 WorkingDirectory = PayloadDirectory,
                 RedirectStandardOutput = true,
-                RedirectStandardError = true
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
             };
             start.ArgumentList.Add(script);
             start.ArgumentList.Add("--branch");
