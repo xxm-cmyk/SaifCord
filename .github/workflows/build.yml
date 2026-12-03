@@ -51,6 +51,12 @@ jobs:
               run: pnpm buildWebStandalone
             - name: Build
               run: pnpm buildStandalone
+            - name: Create signed SaifCord update package
+              if: ${{ secrets.SAIFCORD_SF_PRIVATE_KEY != '' }}
+              env:
+                  SAIFCORD_SF_PRIVATE_KEY: ${{ secrets.SAIFCORD_SF_PRIVATE_KEY }}
+                  GITHUB_SHA: ${{ github.sha }}
+              run: pnpm packageSf
             - name: Generate plugin lists
               run: |
                   pnpm generatePluginJson dist/plugins.json
@@ -63,7 +69,7 @@ jobs:
                   mkdir -p release
                   cp browser/browser.* release 2>/dev/null || true
                   cp Equicord.user.{js,js.LEGAL.txt} release 2>/dev/null || true
-                  cp *.{json,zip,asar} release 2>/dev/null || true
+                  cp *.{json,zip,asar,sf} release 2>/dev/null || true
                   cp desktop/* release 2>/dev/null || true
                   for file in equibop/*; do
                     [ -e "$file" ] || continue
