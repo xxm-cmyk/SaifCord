@@ -82,7 +82,7 @@ const EsharqTierBadge: ProfileBadge = {
             <Tooltip text={meta.label}>
                 {({ onMouseEnter, onMouseLeave }) => (
                     <span
-                        className="esharq-tier-badge"
+                        className="saifcord-tier-badge"
                         data-tier={tier}
                         role="img"
                         aria-label={meta.label}
@@ -99,7 +99,7 @@ const EsharqTierBadge: ProfileBadge = {
 };
 
 /**
- * شارة «مستخدم إشراق» — علامة انتماء لا مرتبة.
+ * شارة «مستخدم SaifCord» — علامة انتماء لا مرتبة.
  *
  * تُمنَح لثلاثة، وترتيبها ترتيب الوثوق والكلفة:
  *
@@ -126,7 +126,7 @@ const SaudiCordHighlightBadge: ProfileBadge = {
         return (
             <Tooltip text={label}>
                 {({ onMouseEnter, onMouseLeave }) => (
-                    <span className="esharq-highlight-badge" role="img" aria-label={label}
+                    <span className="saifcord-highlight-badge" role="img" aria-label={label}
                         onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
                         <img src={SAUDICORD_BADGES + "Highlight/highlight.png"} alt="" />
                     </span>
@@ -151,20 +151,20 @@ const EsharqTierChatBadge = ({ userId }: { userId: string; }) => {
     if (!tier) return null;
     const meta = SAUDICORD_TIER_META[tier];
     return (
-        <span className="esharq-tier-chat-badge" data-tier={tier} role="img" aria-label={meta.label}>
+        <span className="saifcord-tier-chat-badge" data-tier={tier} role="img" aria-label={meta.label}>
             <img src={tierIcon(tier)} alt="" />
         </span>
     );
 };
 
-// Esharq Custom badges — a per-member image shown AS-IS (no ring/crop/text). Also shown
+// SaifCord Custom badges — a per-member image shown AS-IS (no ring/crop/text). Also shown
 // inline in chat (message decoration) like the donor/contributor/developer badges; clicking
-// opens the Esharq supporter modal ("داعم إشراق"), and hovering shows ":3".
+// opens the Esharq supporter modal ("داعم SaifCord"), and hovering shows ":3".
 // Each member's image is mapped by Discord user id in
 // Esharq-Bored/badges/custom/custom.json (loaded into EsharqCustomBadges).
 const EsharqCustomBadge: ProfileBadge = {
     id: "esharq_custom_badge",
-    description: "مخصّص · Esharq Custom",
+    description: "مخصّص · SaifCord Custom",
     position: BadgePosition.START,
     shouldShow: ({ userId }) => userId in EsharqCustomBadges && badgeVisible(userId, "custom", "profile"),
     component: ({ userId }: ProfileBadge & BadgeUserArgs) => {
@@ -176,9 +176,9 @@ const EsharqCustomBadge: ProfileBadge = {
             <Tooltip text={entry.tooltip || " "}>
                 {({ onMouseEnter, onMouseLeave }) => (
                     <span
-                        className="esharq-custom-badge"
+                        className="saifcord-custom-badge"
                         role="img"
-                        aria-label={entry.tooltip || "Esharq Custom"}
+                        aria-label={entry.tooltip || "SaifCord Custom"}
                         onMouseEnter={onMouseEnter}
                         onMouseLeave={onMouseLeave}
                         onClick={e => { e.stopPropagation(); EquicordDonorModal(); }}
@@ -204,9 +204,9 @@ const EsharqCustomChatBadge = ({ userId }: { userId: string; }) => {
         <Tooltip text={entry.tooltip || " "}>
             {({ onMouseEnter, onMouseLeave }) => (
                 <span
-                    className="esharq-custom-chat-badge"
+                    className="saifcord-custom-chat-badge"
                     role="img"
-                    aria-label={entry.tooltip || "Esharq Custom"}
+                    aria-label={entry.tooltip || "SaifCord Custom"}
                     onMouseEnter={onMouseEnter}
                     onMouseLeave={onMouseLeave}
                     onClick={e => { e.stopPropagation(); EquicordDonorModal(); }}
@@ -238,9 +238,9 @@ const EsharqSelfServeBadge: ProfileBadge = {
             <Tooltip text={live.tooltip || " "}>
                 {({ onMouseEnter, onMouseLeave }) => (
                     <span
-                        className={selfServeClass("esharq-selfserve-badge", live.effect)}
+                        className={selfServeClass("saifcord-selfserve-badge", live.effect)}
                         role="img"
-                        aria-label={live.tooltip || "Esharq Supporter"}
+                        aria-label={live.tooltip || "SaifCord Supporter"}
                         onMouseEnter={onMouseEnter}
                         onMouseLeave={onMouseLeave}
                         onClick={e => { e.stopPropagation(); EquicordDonorModal(); }}
@@ -263,9 +263,9 @@ const EsharqSelfServeChatBadge = ({ userId }: { userId: string; }) => {
         <Tooltip text={live.tooltip || " "}>
             {({ onMouseEnter, onMouseLeave }) => (
                 <span
-                    className={selfServeClass("esharq-selfserve-chat-badge", live.effect)}
+                    className={selfServeClass("saifcord-selfserve-chat-badge", live.effect)}
                     role="img"
-                    aria-label={live.tooltip || "Esharq Supporter"}
+                    aria-label={live.tooltip || "SaifCord Supporter"}
                     onMouseEnter={onMouseEnter}
                     onMouseLeave={onMouseLeave}
                     onClick={e => { e.stopPropagation(); EquicordDonorModal(); }}
@@ -330,7 +330,7 @@ const EquicordDonorBadges = {} as Record<string, Array<Record<"tooltip" | "badge
 // Esharq's own donors only (from Esharq-Bored). The merged set above is used to render badges;
 // this one decides who sees the "thank you for donating" card, so Equicord donors don't trigger it.
 let EsharqDonorBadges = {} as Record<string, Array<Record<"tooltip" | "badge", string>>>;
-// Esharq Custom badges: Discord user id → { image, tooltip } (from Esharq-Bored/custom.json).
+// SaifCord Custom badges: Discord user id → { image, tooltip } (from Esharq-Bored/custom.json).
 // Data-driven so a member's image AND hover text can change with NO rebuild (edit the JSON).
 let EsharqCustomBadges = {} as Record<string, { image: string; tooltip?: string; }>;
 
@@ -477,7 +477,7 @@ let EsharqSelfServeBadges = {} as Record<string, SelfServeEntry>;
 const SELF_SERVE_EFFECTS = ["gleam", "rgb", "pulse", "aurora", "silver"];
 
 function selfServeClass(base: string, effect?: string): string {
-    return effect && SELF_SERVE_EFFECTS.includes(effect) ? `${base} esharq-fx-${effect}` : base;
+    return effect && SELF_SERVE_EFFECTS.includes(effect) ? `${base} saifcord-fx-${effect}` : base;
 }
 
 async function loadBadges(url: string, noCache = false) {
