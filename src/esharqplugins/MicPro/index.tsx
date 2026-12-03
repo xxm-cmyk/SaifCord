@@ -41,12 +41,12 @@ export function transmissionReady(): boolean {
 
 export default definePlugin({
     name: "MicPro",
-    description: "Voice Lab engine: applies your microphone settings (gain, noise reduction, echo cancellation, AGC, sensitivity) to every call on Discord's native engine, and adds high-quality stereo transmission. Its panel lives in SaudiCord Settings under Voice Lab.",
+    description: "Voice Lab engine: applies your microphone settings (gain, noise reduction, echo cancellation, AGC, sensitivity) to every call on Discord's native engine, and adds high-quality stereo transmission. Its panel lives in SaifCord Settings under Voice Lab.",
     authors: [EquicordDevs.LOSTSTR, { name: "philhk", id: 305288513941667851n }],
     tags: ["Voice", "Utility"],
     dependencies: ["PhilsPluginLibrary"],
     settings,
-    // 🔴 لم تعد إضافةً للمستخدم بل **بنية إشراق التحتية للصوت**: واجهتها كلّها
+    // 🔴 لم تعد إضافةً للمستخدم بل **بنية SaifCord التحتية للصوت**: واجهتها كلّها
     // في صفحة «مختبر الصوت»، وهي تحمل الجسر الأصلي الذي يعمل عليه قسم الأدوات
     // وترقيع الستيريو. و`required` يمنع إطفاءها، و`hidden` يُخرجها من قائمة
     // الإضافات فلا يرى المستخدم اسمين لشيء واحد.
