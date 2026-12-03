@@ -1470,7 +1470,7 @@ export const EquicordDevs = Object.freeze({
 } satisfies Record<string, Dev>);
 
 // بذور رتب SaudiCord — احتياطٌ مُصرَّف يعمل بلا شبكة وبلا وميض عند الإقلاع.
-// المصدر الحيّ هو SaudiCord-Bored/team.json، ويطغى على هذه القيم بلا إعادة بناء.
+// المصدر الحيّ هو SaifCord-Bored/team.json، ويطغى على هذه القيم بلا إعادة بناء.
 export const ESHARQ_TIERS = ["owner", "admin"] as const;
 export type SaudiCordTier = typeof ESHARQ_TIERS[number];
 
