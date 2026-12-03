@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-const MAGIC = Buffer.from("SAIFSF1\\0", "ascii");
+const MAGIC = Buffer.from("SAIFSF1\0", "ascii");
 const PUBLIC_KEY_DER = Buffer.from("MCowBQYDK2VwAyEAea+VD7hOTnQGQPfFZwQz+qV4Z16zaM5IEPfnmyBp0Rg=", "base64");
 
 function fail(message) {
