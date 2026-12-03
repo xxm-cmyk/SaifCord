@@ -3,7 +3,7 @@
  * SaifCord signed update package builder.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-import { createHash, createPrivateKey, sign, verify, createPublicKey } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
