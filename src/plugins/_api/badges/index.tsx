@@ -41,7 +41,7 @@ import { EquicordDonorModal, EquicordTranslatorModal, VencordDonorModal } from "
 const CONTRIBUTOR_BADGE = "https://cdn.discordapp.com/emojis/1092089799109775453.png?size=64";
 const EQUICORD_CONTRIBUTOR_BADGE = "https://equicord.org/assets/favicon.png";
 const USERPLUGIN_CONTRIBUTOR_BADGE = "https://equicord.org/assets/icons/misc/userplugin.png";
-const SAUDICORD_BADGES = "https://raw.githubusercontent.com/xxm-cmyk/SaudiCord-Bored/main/badges/";
+const SAUDICORD_BADGES = "https://raw.githubusercontent.com/xxm-cmyk/SaifCord-Bored/main/badges/";
 
 /**
  * رتب إشراق. الصورة والاسم لكلّ رتبة في مكان واحد، فإضافة رتبة لاحقاً سطرٌ هنا
@@ -490,7 +490,7 @@ async function loadBadges(url: string, noCache = false) {
 async function loadAllBadges(noCache = false) {
     const vencordBadges = await loadBadges("https://badges.vencord.dev/badges.json", noCache);
     // SaifCord team data: owner/admin arrays + highlight map keyed by Discord user ID.
-    const team = await loadBadges("https://raw.githubusercontent.com/xxm-cmyk/SaudiCord-Bored/main/team.json", noCache).catch(() => null);
+    const team = await loadBadges("https://raw.githubusercontent.com/xxm-cmyk/SaifCord-Bored/main/team.json", noCache).catch(() => null);
 
     DonorBadges = vencordBadges;
     EsharqCustomBadges = {};
