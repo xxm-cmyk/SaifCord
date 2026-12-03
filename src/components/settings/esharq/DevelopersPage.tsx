@@ -144,12 +144,12 @@ export function DevelopersPage() {
                 </div>
 
                 <div className="saifcord-devs-credit-row">
-                    <div><strong>SaifCord</strong><span>تعديلات SaifCord وواجهته</span></div>
+                    <div><strong>SaifCord</strong><span>تطوير المشروع وميزاته وواجهاته وتعديلاته</span></div>
                     <small>xxm-cmyk</small>
                 </div>
                 <div className="saifcord-devs-credit-row">
-                    <div><strong>SaifCord</strong><span>الأعمال الأصلية والتعريب والواجهات والإضافات</span></div>
-                    <small>LOSTSTR</small>
+                    <div><strong>Esharq</strong><span>مصدر التعريب العربي فقط</span></div>
+                    <small>إسهام في التعريب</small>
                 </div>
                 <div className="saifcord-devs-credit-row">
                     <div><strong>Equicord</strong><span>المشروع الأساسي ومساهماته</span></div>
