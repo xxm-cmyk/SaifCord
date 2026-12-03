@@ -561,7 +561,7 @@ async function loadAllBadges(noCache = false) {
                 && typeof (label as any).en === "string"
             )
         )])
-    );
+    ) as Record<string, SaifCordBadgeEntry>;
     EsharqDonorBadges = {};
     // 🔴 **لا تُطعَم `EquicordDonorBadges`**: `api/Badges.ts` يرسمها شارةَ ملفٍّ
     // بنفسها (`getEquicordDonorBadges`)، فوضع داعمينا فيها يرسم صورة الرتبة
