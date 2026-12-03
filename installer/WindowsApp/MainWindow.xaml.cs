@@ -109,7 +109,7 @@ public partial class MainWindow : Window
     private async Task SetBusy(bool busy)
     {
         _busy = busy;
-        InstallButton.IsEnabled = RepairButton.IsEnabled = UninstallButton.IsEnabled = KillButton.IsEnabled = !busy;
+        InstallButton.IsEnabled = RepairButton.IsEnabled = UninstallButton.IsEnabled = KillButton.IsEnabled = CleanupClientsButton.IsEnabled = !busy;
         ClientVersionBox.IsEnabled = BrowsePathButton.IsEnabled = InstallPathBox.IsEnabled = !busy;
         ActivityBar.IsIndeterminate = busy;
         await Task.CompletedTask;
@@ -214,7 +214,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task RunInstaller(bool uninstall)
+    private async Task RunInstaller(bool uninstall, bool cleanupClients = false)
     {
         if (_busy) return;
 
@@ -244,7 +244,7 @@ public partial class MainWindow : Window
             Log(string.IsNullOrWhiteSpace(selectedPath)
                 ? "سيتم البحث عن مسار النسخة تلقائياً."
                 : "المسار المحدد: " + selectedPath);
-            Log(uninstall ? "بدء إزالة SaifCord واستعادة Discord..." : "بدء تجهيز ملفات SaifCord...");
+            Log(cleanupClients ? "بدء إزالة ملفات العملاء الإضافية..." : uninstall ? "بدء إزالة SaifCord واستعادة Discord..." : "بدء تجهيز ملفات SaifCord...");
             await CloseDiscordProcesses();
             ExtractPayload();
 
@@ -269,6 +269,7 @@ public partial class MainWindow : Window
                 start.ArgumentList.Add(selectedPath);
             }
             if (uninstall) start.ArgumentList.Add("--uninstall");
+            if (cleanupClients) start.ArgumentList.Add("--cleanup-clients");
 
             using var process = new Process { StartInfo = start };
             process.OutputDataReceived += (_, e) => { if (!string.IsNullOrWhiteSpace(e.Data)) Dispatcher.Invoke(() => Log(e.Data)); };
@@ -280,8 +281,8 @@ public partial class MainWindow : Window
 
             if (process.ExitCode == 0)
             {
-                Log(uninstall ? "اكتملت الإزالة واستعادة Discord الأصلي." : "اكتمل تثبيت SaifCord بنجاح.");
-                MessageBox.Show(uninstall ? "تمت إزالة SaifCord واستعادة Discord." : "تم تثبيت SaifCord. افتح نسخة Discord المختارة لتطبيق التغييرات.",
+                Log(cleanupClients ? "اكتملت إزالة ملفات العملاء المحددة." : uninstall ? "اكتملت الإزالة واستعادة Discord الأصلي." : "اكتمل تثبيت SaifCord بنجاح.");
+                MessageBox.Show(cleanupClients ? "تمت إزالة ملفات العملاء التي اخترتها." : uninstall ? "تمت إزالة SaifCord واستعادة Discord." : "تم تثبيت SaifCord. افتح نسخة Discord المختارة لتطبيق التغييرات.",
                     "SaifCord", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else
@@ -312,6 +313,40 @@ public partial class MainWindow : Window
     }
 
     private async void UninstallButton_Click(object sender, RoutedEventArgs e) => await RunInstaller(true);
+
+    private async void CleanupClientsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (SelectedBranch != "stable")
+        {
+            Log("ملفات Vencord وBetterDiscord وOpenAsar مشتركة في مجلد بيانات المستخدم؛ اختر Discord Stable حتى لا نحذف بيانات قد تستخدمها نسخة Stable.");
+            MessageBox.Show("ملفات العملاء الإضافية موجودة في مجلد بيانات مشترك.\nاختر Discord Stable لتنفيذ التنظيف، حتى لا تتأثر إضافات نسخة Stable أثناء العمل على Canary أو PTB.",
+                "اختر Discord Stable", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        var roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var candidates = new[] { "Vencord", "BetterDiscord", "OpenAsar" }
+            .Select(name => new { Name = name, Path = Path.Combine(roaming, name) })
+            .Where(item => Directory.Exists(item.Path) || File.Exists(item.Path))
+            .ToList();
+
+        if (candidates.Count == 0)
+        {
+            Log("لم يتم العثور على ملفات Vencord أو BetterDiscord أو OpenAsar.");
+            MessageBox.Show("ما لقينا ملفات للعملاء الإضافيين المعروفة على هذا الجهاز.",
+                "لا توجد ملفات", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var names = string.Join("\n", candidates.Select(item => "• " + item.Name));
+        var answer = MessageBox.Show(
+            "سيتم حذف المجلدات التالية نهائياً، بما فيها إعداداتها وبياناتها:\n\n" + names +
+            "\n\nهذا الإجراء لا يمكن التراجع عنه. تأكد أن Discord Stable هو النسخة التي تريد تنظيفها. هل تتابع؟",
+            "تأكيد إزالة ملفات العملاء", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (answer != MessageBoxResult.Yes) return;
+
+        await RunInstaller(false, cleanupClients: true);
+    }
 
     private async void KillButton_Click(object sender, RoutedEventArgs e)
     {
