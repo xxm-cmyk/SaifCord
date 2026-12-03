@@ -6,7 +6,7 @@
 import { SAUDICORD_GUILD_ID } from "@utils/constants";
 import { GuildStore } from "@webpack/common";
 
-const INVITE_URL = "https://discord.gg/gbGPpTq6tk";
+const INVITE_URL = "https://discord.gg/82easyTBeM";
 const ROOT_ID = "saifcord-membership-gate";
 const STYLE_ID = "saifcord-membership-gate-style";
 const CHECK_INTERVAL = 2_000;
