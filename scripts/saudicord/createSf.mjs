@@ -9,7 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 const MAGIC = Buffer.from("SAIFSF1\0", "ascii");
-const PUBLIC_KEY_DER = Buffer.from("MCowBQYDK2VwAyEAea+VD7hOTnQGQPfFZwQz+qV4Z16zaM5IEPfnmyBp0Rg=", "base64");
+const PUBLIC_KEY_DER = Buffer.from("MCowBQYDK2VwAyEA+Q9Sz3T8LCX1ZRDOxEIKqScHMs5f64YE/c4epTu2VY8=", "base64");
 
 function fail(message) {
     console.error("[SaifCord .sf] " + message);
