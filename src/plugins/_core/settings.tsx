@@ -271,7 +271,7 @@ export default definePlugin({
                 buildLayout: () => [{
                     type: LayoutTypes.CUSTOM,
                     key: key + "_custom",
-                    StronglyDiscouragedCustomComponent: () => <Component />,
+                    Component,
                     useSearchTerms: () => [title]
                 }]
             }]
