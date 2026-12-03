@@ -84,7 +84,7 @@ jobs:
                   find release -size 0 -delete
                   rm -f release/package.json release/*.map
             - name: Publish versioned SaifCord release
-              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.ACT != 'true' }}
+              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.SAIFCORD_RELEASE_ENABLED == 'true' && vars.ACT != 'true' }}
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
@@ -132,7 +132,7 @@ jobs:
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                   Rename-Item installer/output/SaifCord.Setup.exe SaifCord-Setup.exe
             - name: Upload SaifCord Setup
-              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.ACT != 'true' }}
+              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.SAIFCORD_RELEASE_ENABLED == 'true' && vars.ACT != 'true' }}
               env:
                   GH_TOKEN: ${{ github.token }}
               shell: pwsh
