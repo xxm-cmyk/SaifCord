@@ -13,7 +13,7 @@ import { IpcEvents } from "@shared/IpcEvents";
 
 import { serializeErrors } from "./common";
 
-const MAGIC = Buffer.from("SAIFSF1\\0", "ascii");
+const MAGIC = Buffer.from("SAIFSF1\0", "ascii");
 const SIGNATURE_BYTES = 64;
 const MAX_MANIFEST_BYTES = 16 * 1024;
 const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
@@ -62,7 +62,7 @@ function validateManifest(value: unknown, payload: Buffer): SfManifest {
         throw new Error("هذه الحزمة ليست تحديث SaifCord رسميًا أو أن نوعها غير مدعوم.");
     }
 
-    if (typeof manifest.version !== "string" || !/^\\d+(?:\\.\\d+){2,3}(?:[-+][0-9A-Za-z.-]+)?$/.test(manifest.version)) {
+    if (typeof manifest.version !== "string" || !/^\d+(?:\.\d+){2,3}(?:[-+][0-9A-Za-z.-]+)?$/.test(manifest.version)) {
         throw new Error("رقم إصدار الحزمة غير صالح.");
     }
     if (typeof manifest.commit !== "string" || !/^[0-9a-f]{40}$/i.test(manifest.commit)) {
@@ -82,6 +82,7 @@ function validateManifest(value: unknown, payload: Buffer): SfManifest {
 }
 
 async function pickAndVerifyPackage() {
+    pendingPackage = null;
     if (!IS_STANDALONE || !IS_DISCORD_DESKTOP) {
         throw new Error("تحديثات .sf متاحة فقط لنسخة SaifCord المستقلة على Discord Desktop.");
     }
@@ -179,7 +180,7 @@ async function applyVerifiedPackage() {
     const logPath = join(packageDirectory, "sf-update.log");
     const scriptPath = join(packageDirectory, `apply-sf-${randomUUID()}.ps1`);
     const expectedHash = pendingPackage.sha256;
-    const processId = process.pid;
+    const waitPid = process.pid;
 
     // Base64 keeps filesystem paths out of PowerShell source syntax.
     const script = `
@@ -190,7 +191,7 @@ $backup = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(
 $exe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(executablePath)}"))
 $log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(logPath)}"))
 $expectedHash = "${expectedHash}"
-$processId = ${processId}
+$waitPid = ${waitPid}
 
 function Write-UpdateLog([string]$message) {
     Add-Content -LiteralPath $log -Value ("[" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "] " + $message)
@@ -198,7 +199,7 @@ function Write-UpdateLog([string]$message) {
 
 try {
     Write-UpdateLog "Waiting for SaifCord to exit."
-    while (Get-Process -Id $processId -ErrorAction SilentlyContinue) {
+    while (Get-Process -Id $waitPid -ErrorAction SilentlyContinue) {
         Start-Sleep -Milliseconds 400
     }
 
