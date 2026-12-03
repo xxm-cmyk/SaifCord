@@ -85,7 +85,7 @@ export const isEquicordPluginDev = (id: string) => Object.hasOwn(EquicordDevsByI
 export const shouldShowEquicordContributorBadge = (id: string) => isEquicordPluginDev(id) && EquicordDevsById[id].badge !== false;
 
 // رتب SaifCord الحيّة — تُبذَر من الثوابت المُصرَّفة (احتياط بلا شبكة، ولا وميض عند
-// الإقلاع) ثمّ تُستبدَل وقت التشغيل من SaudiCord-Bored/team.json عبر BadgeAPI، فتُمنَح
+// الإقلاع) ثمّ تُستبدَل وقت التشغيل من SaifCord-Bored/team.json عبر BadgeAPI، فتُمنَح
 // الرتب وتُسحَب بلا إعادة بناء — نفس فكرة ملفّات الشارات الأخرى.
 type TierSets = Record<SaudiCordTier, Set<string>>;
 
