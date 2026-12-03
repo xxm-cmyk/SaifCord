@@ -8,6 +8,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 import { packAsar, readAsarFile } from "./asar.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -21,13 +22,12 @@ const branch = flag("branch") ?? "stable";
 const selectedPath = flag("path");
 const local = process.env.LOCALAPPDATA;
 const roaming = process.env.APPDATA ?? process.env.HOME;
-const PAYLOAD_DIR = join(roaming, "SaifCord");
-const PAYLOAD = join(PAYLOAD_DIR, "saifcord.asar");
-const argsLog = join(PAYLOAD_DIR, "installer.log");
+const ROOT_PAYLOAD_DIR = join(roaming, "SaifCord");
+const argsLog = join(ROOT_PAYLOAD_DIR, "installer.log");
 
 function fail(message) {
     try {
-        mkdirSync(PAYLOAD_DIR, { recursive: true });
+        mkdirSync(ROOT_PAYLOAD_DIR, { recursive: true });
         writeFileSync(argsLog, message + "\n", "utf8");
     } catch {}
     console.error("SaifCord: " + message);
@@ -86,6 +86,11 @@ function resolveResources() {
     return result;
 }
 const RESOURCES = selectedPath ? resolveCustomResources(selectedPath) : resolveResources();
+// Each Discord installation gets its own runtime payload so uninstalling one
+// client cannot remove the shared bridge used by another installed client.
+const payloadKey = createHash("sha256").update(RESOURCES.toLowerCase()).digest("hex").slice(0, 16);
+const PAYLOAD_DIR = join(ROOT_PAYLOAD_DIR, "clients", payloadKey);
+const PAYLOAD = join(PAYLOAD_DIR, "saifcord.asar");
 const APP = join(RESOURCES, "app.asar");
 const LEGACY_BACKUP = join(RESOURCES, "_app.asar");
 const SAUDI_BACKUP = join(RESOURCES, "app.saudicord.original.asar");
