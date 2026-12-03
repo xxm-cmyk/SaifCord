@@ -6,9 +6,8 @@ import {
     copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync,
     renameSync, rmSync, statSync, writeFileSync
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execFileSync } from "node:child_process";
 import { packAsar, readAsarFile } from "./asar.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +18,7 @@ const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf("--" + name); return i < 0 ? undefined : args[i + 1]; };
 const uninstall = args.includes("--uninstall");
 const branch = flag("branch") ?? "stable";
+const selectedPath = flag("path");
 const local = process.env.LOCALAPPDATA;
 const roaming = process.env.APPDATA ?? process.env.HOME;
 const PAYLOAD_DIR = join(roaming, "SaifCord");
@@ -37,55 +37,12 @@ function guarded(fn, target = "ملف Discord") {
     try { fn(); }
     catch (e) {
         if (["EPERM", "EBUSY", "EACCES"].includes(e.code))
-            fail("تعذّر تعديل " + target + " لأن Windows يمنع الوصول إليه (" + e.code + "). أغلق Discord من شريط النظام، ثم أعد المحاولة.\nالتفاصيل: " + (e.message ?? e));
+            fail("تعذّر تعديل " + target + " لأن Windows يمنع الوصول إليه (" + e.code + "). أغلق النسخة المحددة، ثم أعد المحاولة.\nالتفاصيل: " + (e.message ?? e));
         throw e;
     }
 }
 function copyPathSync(source, destination) {
-    // Discord installations may use either a packed app.asar file or an unpacked directory.
     cpSync(source, destination, { recursive: true, errorOnExist: true, force: false });
-}
-function getRunningDiscordProcesses() {
-    if (process.platform !== "win32") return [];
-    let output = "";
-    try { output = execFileSync("tasklist", ["/FO", "CSV", "/NH"], { encoding: "utf8", windowsHide: true }); }
-    catch { return []; }
-    return [...new Set(output.split(/\r?\n/)
-        .filter(line => /^(?:"?Discord(?:PTB|Canary)?\.exe"?),/i.test(line))
-        .map(line => line.split(",")[0].replaceAll('"', "")))];
-}
-function assertDiscordClosed() {
-    if (process.platform !== "win32") return;
-
-    // First ask Discord to close normally so it can finish pending local work.
-    const running = getRunningDiscordProcesses();
-    for (const name of running) {
-        try {
-            execFileSync("taskkill", ["/IM", name, "/T"], {
-                stdio: "ignore",
-                windowsHide: true
-            });
-        } catch {}
-    }
-
-    // Give Discord a moment to exit cleanly before forcing any remaining process closed.
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2000);
-    const remaining = getRunningDiscordProcesses();
-    for (const name of remaining) {
-        try {
-            execFileSync("taskkill", ["/F", "/IM", name, "/T"], {
-                stdio: "ignore",
-                windowsHide: true
-            });
-        } catch {}
-    }
-
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
-    const stillRunning = getRunningDiscordProcesses();
-    if (stillRunning.length) {
-        fail("تعذّر إغلاق Discord تلقائياً: " + stillRunning.join("، ") +
-            ". أغلقه يدوياً من إدارة المهام ثم أعد المحاولة.");
-    }
 }
 function latestResources(base) {
     if (!existsSync(base)) return undefined;
@@ -105,16 +62,30 @@ function latestResources(base) {
         if (existsSync(join(p, "app.asar"))) return p;
     }
 }
+function resolveCustomResources(selected) {
+    const chosen = resolvePath(selected);
+    if (!existsSync(chosen) || !statSync(chosen).isDirectory())
+        fail("المجلد المحدد غير موجود أو ليس مجلداً صالحاً: " + chosen);
+
+    const leaf = basename(chosen).toLowerCase();
+    if (leaf === "resources" && existsSync(join(chosen, "app.asar"))) return chosen;
+    if (leaf.startsWith("app-") && existsSync(join(chosen, "resources", "app.asar")))
+        return join(chosen, "resources");
+    if (existsSync(join(chosen, "resources", "app.asar"))) return join(chosen, "resources");
+
+    const found = latestResources(chosen);
+    if (found) return found;
+    fail("ما لقينا ملفات Discord في المسار المحدد. اختر مجلد Discord الرئيسي أو مجلد app-* أو resources.");
+}
 function resolveResources() {
     if (process.platform !== "win32" || !local) fail("هذا المثبّت مخصص لنظام Windows.");
     const folder = BRANCHES[branch];
-    if (!folder) fail("فرع غير معروف. استخدم stable أو ptb أو canary.");
+    if (!folder) fail("فرع غير معروف. اختر Stable أو PTB أو Canary أو حدّد مساراً مخصصاً.");
     const result = latestResources(join(local, folder));
-    if (!result) fail("لم يتم العثور على Discord " + branch.toUpperCase() + ". ثبّت Discord أولاً.");
+    if (!result) fail("لم يتم العثور على Discord " + branch.toUpperCase() + ". ثبّت النسخة أولاً أو حدّد مسارها يدوياً.");
     return result;
 }
-assertDiscordClosed();
-const RESOURCES = resolveResources();
+const RESOURCES = selectedPath ? resolveCustomResources(selectedPath) : resolveResources();
 const APP = join(RESOURCES, "app.asar");
 const LEGACY_BACKUP = join(RESOURCES, "_app.asar");
 const SAUDI_BACKUP = join(RESOURCES, "app.saudicord.original.asar");
@@ -180,8 +151,6 @@ mkdirSync(PAYLOAD_DIR, { recursive: true });
 quarantinePreviousClients();
 copyFileSync(PAYLOAD_SOURCE, PAYLOAD);
 if (!existsSync(SAUDI_BACKUP)) {
-    // A legacy _app.asar is commonly the clean copy kept by client-mod installers.
-    // Prefer it as the uninstall restore point, while preserving the currently active app.asar.
     const restoreSource = existsSync(LEGACY_BACKUP) ? LEGACY_BACKUP : APP;
     if (restoreSource === APP) {
         guarded(() => copyPathSync(APP, SAUDI_BACKUP), "النسخة الاحتياطية الأصلية من Discord");
@@ -191,15 +160,12 @@ if (!existsSync(SAUDI_BACKUP)) {
         guarded(() => copyPathSync(restoreSource, SAUDI_BACKUP), "النسخة الأصلية لاستعادة Discord");
     }
 }
-// The bundled Vencord-compatible patcher resolves the clean Discord archive
-// through Electron's special _app.asar path. Keep that compatibility copy
-// alongside our named restore point, without overwriting an existing one.
 if (!existsSync(LEGACY_BACKUP)) {
     guarded(() => copyPathSync(SAUDI_BACKUP, LEGACY_BACKUP), "نسخة Discord الاحتياطية المتوافقة");
 }
-const indexJs = `// SaifCord bridge
-require(${JSON.stringify(PAYLOAD)});
-`;
+const indexJs = \`// SaifCord bridge
+require(\${JSON.stringify(PAYLOAD)});
+\`;
 const packageJson = JSON.stringify({
     name: "discord",
     main: "index.js",
@@ -212,4 +178,4 @@ guarded(() => {
     if (existsSync(APP)) rmSync(APP, { recursive: true, force: true });
     renameSync(temp, APP);
 }, APP);
-console.log("تم تثبيت SaifCord على Discord " + branch.toUpperCase() + ". أعد تشغيل Discord.");
+console.log("تم تثبيت SaifCord على مسار Discord المحدد: " + RESOURCES + ". أعد تشغيل النسخة المختارة.");
