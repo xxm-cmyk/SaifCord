@@ -37,6 +37,7 @@ import gitHash from "~git-hash";
 
 import { HashLink, Newer, Updatable } from "./Components";
 import ReleaseBrowser from "./ReleaseBrowser";
+import SfPackageUpdater from "./SfPackageUpdater";
 
 interface CommonProps {
     repo: string;
@@ -179,8 +180,21 @@ function Updater() {
                 <ReleaseBrowser />
             </Card>
 
+            {IS_STANDALONE && IS_DISCORD_DESKTOP && (
+                <Card
+                    index={4}
+                    title={t("تحديث بحزمة .sf", "Install a .sf package")}
+                    subtitle={t(
+                        "ثبّت حزمة SaifCord موقّعة بعد التحقق من مصدرها وسلامة محتواها.",
+                        "Install a signed SaifCord package after verifying its origin and integrity."
+                    )}
+                >
+                    <SfPackageUpdater />
+                </Card>
+            )}
+
             <Card
-                index={4}
+                index={5}
                 title={t("تفضيلات التحديث", "Update preferences")}
                 subtitle={t(
                     "تحكّم في كيفية تحديث SaifCord.",
