@@ -15,6 +15,7 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="../../browser/SaifCord.png" />
     <EmbeddedResource Include="../payload/node.exe" LogicalName="SaifCord.Payload.node.exe" />
     <EmbeddedResource Include="../payload/install.mjs" LogicalName="SaifCord.Payload.install.mjs" />
     <EmbeddedResource Include="../payload/asar.mjs" LogicalName="SaifCord.Payload.asar.mjs" />
