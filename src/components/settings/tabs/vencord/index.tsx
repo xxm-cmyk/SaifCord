@@ -177,7 +177,7 @@ function EquicordSettings() {
                         isEsharqDonor(user?.id) && isVencordDonor(user?.id)
                             ? t(
                                 "يرى جميع مستخدمي Vencord شارة متبرّع Vencord، ويرى مستخدمو SaifCord شارة داعم SaifCord. لتغيير شارتك في Vencord تواصل مع @vending.machine، ولشارة SaifCord افتح تذكرة في سيرفر SaifCord.",
-                                "All Vencord users see a Vencord donor badge, and Esharq users see an Esharq supporter badge. To change your Vencord badge contact @vending.machine, and for the Esharq badge open a ticket in the Esharq server."
+                                "All Vencord users see a Vencord donor badge, and SaifCord users see a SaifCord supporter badge. To change your Vencord badge contact @vending.machine, and for the SaifCord badge open a ticket in the SaifCord community."
                             )
                             : isVencordDonor(user?.id)
                                 ? t(
@@ -281,7 +281,7 @@ function EquicordSettings() {
 
             {/* 🔴 حُذف إشعاران كانا هنا، وكلاهما صار يكذب على القارئ:
                 - «يمكنك تخصيص موضع قسم الإعدادات»: الخيار نفسه أُزيل حين صار
-                  التصميم يضع أقسام إشراق تحت «تسجيل الخروج» دائماً.
+                  التصميم يضع أقسام SaifCord تحت «تسجيل الخروج» دائماً.
                 - «انتقلت خيارات التعريب إلى إضافة DiscordArabicizer»: انتقلت
                   بعدها إلى صفحة «الأدوات ← اللغة»، فصار الإشعار يدلّ على
                   مكان خطأ — وهو أسوأ من ألّا يدلّ على شيء.
