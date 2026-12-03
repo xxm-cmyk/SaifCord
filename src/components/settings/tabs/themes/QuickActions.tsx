@@ -31,7 +31,7 @@ export interface QuickActionsSectionProps {
 }
 
 export function QuickActionsSection({ fileInputRef, onFileUpload, refreshLocalThemes }: QuickActionsSectionProps) {
-    // الأزرار على سطح بطاقة إشراق مباشرةً: `QuickActionCard` يحمل خلفيته
+    // الأزرار على سطح بطاقة SaifCord مباشرةً: `QuickActionCard` يحمل خلفيته
     // وحشوته، فتركيبه داخل بطاقة يرسم إطاراً داخل إطار.
     return (
         <div className="esharq-quick-actions">
