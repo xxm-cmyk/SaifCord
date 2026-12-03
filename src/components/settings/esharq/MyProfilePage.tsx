@@ -56,7 +56,7 @@ import { stagger } from "./motion";
  */
 
 /** صفحة التحكّم — السلطة هناك: رابط موقَّع من `/visibility` أو `/badge` ثم فحص الدور. */
-const BADGE_CONTROL_URL = "https://esharq.org/badge";
+const BADGE_CONTROL_URL = "https://saifcord-badges.ztrx1j.workers.dev/badge";
 
 interface Badge {
     id?: string;
@@ -218,11 +218,11 @@ function BadgeControl({ held, userId }: { held: BadgeKind[]; userId: string | nu
               */}
             {scope === "global" && !linked && (
                 <NoticeStrip tone="info">
-                    {t("تنبيه: إدارة الشارات العامة ما زالت تعتمد على خدمة خارجية سابقة؛ زرّ الإدارة يفتح موقعها. SaifCord لا يستضيف هذه الخدمة.",
-                        "Note: global badge management still relies on a legacy external service; the management button opens its site. SaifCord does not host this service.")}
+                    {t("تنبيه: إدارة الشارات العامة تعمل الآن عبر خدمة SaifCord المستضافة على Cloudflare.",
+                        "Note: global badge management now runs through the SaifCord service hosted on Cloudflare.")}
                     <br />
-                    {t("اكتب /visibility في خادم الخدمة السابقة، وسيلتقط التطبيق إذنك تلقائياً (صالح ١٥ دقيقة). الأمر متاح لكلّ الأعضاء، لا للداعمين وحدهم — وهو للإظهار والإخفاء فقط. أمّا تغيير صورة الشارة ونصّها فبالأمر /badge وهو للداعمين.",
-                        "Type /visibility in any channel in the previous service's server; the app picks up your authorisation automatically (valid 15 minutes). It is open to every member, not just supporters, and it only shows or hides. Changing a badge's image and text is /badge, which is for supporters.")}
+                    {t("اكتب /badge في خادم SaifCord لتحصل على رابطك الخاص. الرابط صالح لمدة ١٥ دقيقة ويتيح لك ضبط ظهور شاراتك.",
+                        "Type /badge in the SaifCord server to get your private link. It is valid for 15 minutes and lets you control where your badges appear.")}
                 </NoticeStrip>
             )}
 
