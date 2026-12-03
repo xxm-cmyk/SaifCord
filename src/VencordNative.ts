@@ -55,6 +55,10 @@ export default {
         update: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATE),
         rebuild: () => invoke<IpcRes<boolean>>(IpcEvents.BUILD),
         getRepo: () => invoke<IpcRes<string>>(IpcEvents.GET_REPO),
+        pickSfPackage: () => invoke<IpcRes<{
+            version: string; commit: string; size: number; sha256: string;
+        } | null>>(IpcEvents.SAIFCORD_SF_PICK),
+        applySfPackage: () => invoke<IpcRes<boolean>>(IpcEvents.SAIFCORD_SF_APPLY),
     },
 
     settings: {
