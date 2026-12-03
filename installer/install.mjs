@@ -168,9 +168,9 @@ if (!existsSync(SAUDI_BACKUP)) {
 if (!existsSync(LEGACY_BACKUP)) {
     guarded(() => copyPathSync(SAUDI_BACKUP, LEGACY_BACKUP), "نسخة Discord الاحتياطية المتوافقة");
 }
-const indexJs = \`// SaifCord bridge
-require(\${JSON.stringify(PAYLOAD)});
-\`;
+const indexJs = `// SaifCord bridge
+require(${JSON.stringify(PAYLOAD)});
+`;
 const packageJson = JSON.stringify({
     name: "discord",
     main: "index.js",
