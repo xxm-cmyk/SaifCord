@@ -14,7 +14,7 @@
  * margin like the other Esharq badges (was 18px/3px → looked small and over-spaced; our
  * iconSrc dev/contributor/donor badges inherit ~22px from Discord, but a component badge must
  * set it). If a future custom member wants the old RGB ring, give them a variant class. ── */
-.esharq-custom-badge {
+.saifcord-custom-badge {
     display: inline-flex;
     width: 22px;
     height: 22px;
@@ -22,7 +22,7 @@
     cursor: pointer;
 }
 
-.esharq-custom-badge img {
+.saifcord-custom-badge img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -30,7 +30,7 @@
 
 /* Custom badge shown inline in chat (message decoration) — same plain look as the profile
  * custom badge: the image as-is, no ring, no crop. */
-.esharq-custom-chat-badge {
+.saifcord-custom-chat-badge {
     display: inline-flex;
     width: 20px;
     height: 20px;
@@ -39,7 +39,7 @@
     cursor: pointer;
 }
 
-.esharq-custom-chat-badge img {
+.saifcord-custom-chat-badge img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -60,7 +60,7 @@
  * 0 2px margin (a 4px gap between neighbours), rings inset 2px to fit that spacing.
  * ═════════════════════════════════════════════════════════════════════════════════════════ */
 
-.esharq-selfserve-badge {
+.saifcord-selfserve-badge {
     position: relative;
     display: inline-flex;
     width: 22px;
@@ -69,7 +69,7 @@
     cursor: pointer;
 }
 
-.esharq-selfserve-chat-badge {
+.saifcord-selfserve-chat-badge {
     position: relative;
     display: inline-flex;
     width: 20px;
@@ -80,7 +80,7 @@
 }
 
 /* «بريق العملة» — نفس مؤثّر شارة المتبرّعين الحالي تماماً */
-.esharq-fx-gleam::before {
+.saifcord-fx-gleam::before {
     content: "";
     position: absolute;
     inset: -2px;
@@ -91,44 +91,44 @@
 }
 
 /* «حلقة ألوان دوّارة» */
-.esharq-fx-rgb::before {
+.saifcord-fx-rgb::before {
     content: "";
     position: absolute;
     inset: -2px;
     border-radius: 50%;
     background: conic-gradient(#f04, #ff8c00, #ffe600, #00e676, #00b0ff, #7c4dff, #f04);
     mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-    animation: esharq-fx-spin 3s linear infinite;
+    animation: saifcord-fx-spin 3s linear infinite;
     z-index: 0;
     pointer-events: none;
 }
 
 /* «نبض ذهبي» */
-.esharq-fx-pulse::before {
+.saifcord-fx-pulse::before {
     content: "";
     position: absolute;
     inset: -2px;
     border-radius: 50%;
-    animation: esharq-fx-pulse 2s ease-in-out infinite;
+    animation: saifcord-fx-pulse 2s ease-in-out infinite;
     z-index: 0;
     pointer-events: none;
 }
 
 /* «شفق متدرّج» — نفس دوران حلقة الألوان بتدرّج أهدأ وأبطأ */
-.esharq-fx-aurora::before {
+.saifcord-fx-aurora::before {
     content: "";
     position: absolute;
     inset: -2px;
     border-radius: 50%;
     background: conic-gradient(from 0deg, #7ef9ff, #a06bff, #ff6ec7, #7ef9ff);
     mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1px));
-    animation: esharq-fx-spin 6s linear infinite;
+    animation: saifcord-fx-spin 6s linear infinite;
     z-index: 0;
     pointer-events: none;
 }
 
 /* «حافة فضّية» */
-.esharq-fx-silver::before {
+.saifcord-fx-silver::before {
     content: "";
     position: absolute;
     inset: -2px;
@@ -139,30 +139,30 @@
 }
 
 /* ومضة اللمعان تمرّ فوق وجه الشارة (بريق العملة والحافة الفضّية) */
-.esharq-fx-gleam::after,
-.esharq-fx-silver::after {
+.saifcord-fx-gleam::after,
+.saifcord-fx-silver::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
     background-size: 260% 260%;
-    animation: esharq-coin-gleam 3.2s ease-in-out infinite;
+    animation: saifcord-coin-gleam 3.2s ease-in-out infinite;
     z-index: 2;
     pointer-events: none;
 }
 
-.esharq-fx-gleam::after {
+.saifcord-fx-gleam::after {
     background: linear-gradient(115deg, transparent 42%, rgb(255 246 216 / 80%) 50%, transparent 58%);
 }
 
-.esharq-fx-silver::after {
+.saifcord-fx-silver::after {
     background: linear-gradient(115deg, transparent 44%, rgb(255 255 255 / 65%) 50%, transparent 56%);
     animation-duration: 4.5s;
 }
 
 /* بلا مؤثّر: تُعرض الصورة كاملة بلا قصّ — كما اختار المالك للشارة المخصّصة */
-.esharq-selfserve-badge img,
-.esharq-selfserve-chat-badge img {
+.saifcord-selfserve-badge img,
+.saifcord-selfserve-chat-badge img {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -171,22 +171,22 @@
 }
 
 /* مع أي مؤثّر حلقيّ تُقصّ الصورة دائريّاً كي تنطبق الحلقة على حافتها */
-.esharq-fx-gleam img,
-.esharq-fx-rgb img,
-.esharq-fx-pulse img,
-.esharq-fx-aurora img,
-.esharq-fx-silver img {
+.saifcord-fx-gleam img,
+.saifcord-fx-rgb img,
+.saifcord-fx-pulse img,
+.saifcord-fx-aurora img,
+.saifcord-fx-silver img {
     border-radius: 50%;
     object-fit: cover;
 }
 
-@keyframes esharq-fx-spin {
+@keyframes saifcord-fx-spin {
     to {
         transform: rotate(360deg);
     }
 }
 
-@keyframes esharq-fx-pulse {
+@keyframes saifcord-fx-pulse {
     0%, 100% {
         box-shadow: 0 0 0 1.5px rgb(251 191 36 / 70%), 0 0 4px rgb(251 191 36 / 25%);
     }
@@ -209,7 +209,7 @@
 /* 🔴 بلا `margin`: حاوية شارات ديسكورد لها `gap: 1px` (انظر
    fixDiscordBadgePadding.css)، فهامشُ 2px على كلّ جانب يجعل المسافة بين
    شاراتنا 5px وبين شاراته 1px — فتبدو شاراتنا متباعدةً عن سربها. */
-.esharq-tier-badge {
+.saifcord-tier-badge {
     display: inline-flex;
     width: 22px;
     height: 22px;
@@ -218,12 +218,12 @@
     transition: transform 140ms ease;
 }
 
-.esharq-tier-badge:hover {
+.saifcord-tier-badge:hover {
     transform: scale(1.14);
 }
 
-.esharq-tier-badge img,
-.esharq-tier-chat-badge img {
+.saifcord-tier-badge img,
+.saifcord-tier-chat-badge img {
     width: 100%;
     height: 100%;
     border-radius: 0;
@@ -231,7 +231,7 @@
 }
 
 /* بجانب الاسم في المحادثة — أصغر قليلاً ليتناسب مع سطر النصّ */
-.esharq-tier-chat-badge {
+.saifcord-tier-chat-badge {
     display: inline-flex;
     width: 18px;
     height: 18px;
@@ -240,55 +240,55 @@
 }
 
 /* SaudiCord highlight badge */
-.esharq-highlight-badge {
+.saifcord-highlight-badge {
     display: inline-flex;
     width: 22px;
     height: 22px;
     vertical-align: middle;
 }
 
-.esharq-highlight-badge img {
+.saifcord-highlight-badge img {
     width: 100%;
     height: 100%;
     object-fit: contain;
 }
 
-/* «مستخدم إشراق» شارة iconSrc عادية، فتُستهدَف بـaria-label مثل شارات ديسكورد */
-a[aria-label*="SaudiCord User"] img {
+/* «مستخدم SaifCord» شارة iconSrc عادية، فتُستهدَف بـaria-label مثل شارات ديسكورد */
+a[aria-label*="SaifCord User"] img {
     border-radius: 0;
     object-fit: contain;
     filter: drop-shadow(0 0 3px rgb(34 201 240 / 55%));
     transition: transform 140ms ease;
 }
 
-.esharq-tier-badge[data-tier="owner"] img,
-.esharq-tier-chat-badge[data-tier="owner"] img {
+.saifcord-tier-badge[data-tier="owner"] img,
+.saifcord-tier-chat-badge[data-tier="owner"] img {
     filter: drop-shadow(0 0 3px rgb(139 92 250 / 55%));
 }
 
-.esharq-tier-badge[data-tier="admin"] img,
-.esharq-tier-chat-badge[data-tier="admin"] img {
+.saifcord-tier-badge[data-tier="admin"] img,
+.saifcord-tier-chat-badge[data-tier="admin"] img {
     filter: drop-shadow(0 0 3px rgb(240 162 48 / 55%));
 }
 
-.esharq-tier-badge[data-tier="tester"] img,
-.esharq-tier-chat-badge[data-tier="tester"] img {
+.saifcord-tier-badge[data-tier="tester"] img,
+.saifcord-tier-chat-badge[data-tier="tester"] img {
     filter: drop-shadow(0 0 3px rgb(0 200 120 / 55%));
 }
 
-.esharq-tier-badge[data-tier="supporter"] img,
-.esharq-tier-chat-badge[data-tier="supporter"] img {
+.saifcord-tier-badge[data-tier="supporter"] img,
+.saifcord-tier-chat-badge[data-tier="supporter"] img {
     filter: drop-shadow(0 0 3px rgb(255 78 155 / 55%));
 }
 
-a[aria-label*="SaudiCord User"]:hover img {
+a[aria-label*="SaifCord User"]:hover img {
     transform: scale(1.14);
 }
 
 /* 🔴 لا تُحذف: يعتمد عليها مؤثّرا **gleam** و**silver** في الشارات التي
    يختارها الداعمون. حُذفت مرّةً مع تصاميم الرتب القديمة فتوقّف المؤثّران
    صامتَين — بلا خطأ في أي سجلّ، لأنّ حركةً مفقودة لا تُشتكى. */
-@keyframes esharq-coin-gleam {
+@keyframes saifcord-coin-gleam {
     0%,
     100% {
         background-position: 130% 130%;
