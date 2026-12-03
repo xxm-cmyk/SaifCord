@@ -18,6 +18,7 @@ const BRANCHES = { stable: "Discord", ptb: "DiscordPTB", canary: "DiscordCanary"
 const args = process.argv.slice(2);
 const flag = name => { const i = args.indexOf("--" + name); return i < 0 ? undefined : args[i + 1]; };
 const uninstall = args.includes("--uninstall");
+const cleanupClients = args.includes("--cleanup-clients");
 const branch = flag("branch") ?? "stable";
 const selectedPath = flag("path");
 const local = process.env.LOCALAPPDATA;
@@ -116,6 +117,23 @@ function isOurs() {
         const index = readAsarFile(APP, "index.js");
         return !!index && referencesPayload(index.toString("utf8"));
     } catch { return false; }
+}
+if (cleanupClients) {
+    if (branch !== "stable")
+        fail("ملفات العملاء الإضافية في مجلد بيانات مشترك. اختر Discord Stable حتى لا تتأثر بيانات النسخ الأخرى.");
+    const candidates = ["Vencord", "BetterDiscord", "OpenAsar"]
+        .map(name => ({ name, path: join(roaming, name) }))
+        .filter(item => existsSync(item.path));
+    if (!candidates.length) {
+        console.log("لم يتم العثور على ملفات Vencord أو BetterDiscord أو OpenAsar.");
+        process.exit(0);
+    }
+    for (const item of candidates) {
+        guarded(() => rmSync(item.path, { recursive: true, force: true }), item.name);
+        console.log("تمت إزالة ملفات " + item.name + ": " + item.path);
+    }
+    console.log("اكتملت إزالة ملفات العملاء الإضافية. لم يتم تعديل تثبيت Discord نفسه.");
+    process.exit(0);
 }
 if (uninstall) {
     if (!isOurs()) fail("التثبيت الحالي ليس SaifCord؛ لم يتم تغيير أي ملف.");
