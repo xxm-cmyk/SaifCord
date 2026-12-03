@@ -129,6 +129,8 @@ window.VencordNative = {
         getUpdates: async () => ({ ok: true, value: [] }),
         update: async () => ({ ok: true, value: false }),
         rebuild: async () => ({ ok: true, value: true }),
+        pickSfPackage: async () => ({ ok: false, error: new Error("Signed .sf updates are available in the standalone desktop app only.") }),
+        applySfPackage: async () => ({ ok: false, error: new Error("Signed .sf updates are available in the standalone desktop app only.") }),
     },
 
     quickCss: {
