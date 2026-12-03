@@ -258,6 +258,10 @@ try {
         windowsHide: true
     });
 
+    if (!child.pid) {
+        throw new Error("تعذّر تشغيل مساعد التحديث الخارجي.");
+    }
+
     child.unref();
     pendingPackage = null;
 
