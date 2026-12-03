@@ -188,9 +188,6 @@ if (!existsSync(SAUDI_BACKUP)) {
     } else {
         const quarantineRoot = join(PAYLOAD_DIR, "previous-clients-backup");
         mkdirSync(quarantineRoot, { recursive: true });
-        const backupStamp = new Date().toISOString().replace(/[:.]/g, "-");
-        const activeAppBackup = join(quarantineRoot, "active-app-before-install-" + backupStamp + ".asar");
-        guarded(() => copyPathSync(APP, activeAppBackup), "نسخة Discord قبل التثبيت");
         guarded(() => copyPathSync(restoreSource, SAUDI_BACKUP), "النسخة الأصلية لاستعادة Discord");
     }
 }
