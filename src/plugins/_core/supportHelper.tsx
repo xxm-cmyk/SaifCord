@@ -534,19 +534,12 @@ export default definePlugin({
         if (!isAnyPluginDev(userId)) return null;
         if (RelationshipStore.isFriend(userId) || isAnyPluginDev(UserStore.getCurrentUser()?.id)) return null;
 
-        const esharqSupportChannelId = "1502719959485255922";
-        const esharqSupportLink = "https://discord.com/channels/1211352550583042058/1502719959485255922";
-
         return (
             <Card variant="warning" className={Margins.top8} defaultPadding>
                 {t(
-                    "الرجاء عدم مراسلة مطوّري اشراق برسائل خاصّة طلباً للدعم!",
-                    "Please do not private message Esharq developers for support!"
+                    "للدعم الفني، استخدم مجتمع SaifCord بدلاً من مراسلة المطوّرين على الخاص.",
+                    "For support, use the SaifCord community instead of privately messaging developers."
                 )}
-                <br />
-                {t("بدلاً من ذلك، استخدم قناة الدعم:", "Instead, use the support channel:")}{" "}
-                {Parser.parse(esharqSupportLink)}
-                {!ChannelStore.getChannel(esharqSupportChannelId) && t(" (اضغط الرابط للانضمام)", " (Click the link to join)")}
             </Card>
         );
     }, { noop: true }),
