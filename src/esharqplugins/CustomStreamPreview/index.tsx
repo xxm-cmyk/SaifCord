@@ -171,8 +171,8 @@ function PreviewButton(props: UserAreaRenderProps) {
 export default definePlugin({
     name: "CustomStreamPreview",
     description: t(
-        "🖼️ عيّن صورة مخصصة كمعاينة لبثّك على Discord (اشراق).",
-        "🖼️ Set a custom image as your Discord stream preview (Esharq)."
+        "🖼️ عيّن صورة مخصصة كمعاينة لبثّك على Discord (SaifCord).",
+        "🖼️ Set a custom image as your Discord stream preview (SaifCord)."
     ),
     tags: ["Voice", "Utility"],
     authors: [{ name: t("مؤلف غير معروف", "Unknown"), id: 0n }],
