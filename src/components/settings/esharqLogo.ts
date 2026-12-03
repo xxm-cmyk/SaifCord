@@ -5,7 +5,7 @@
  */
 
 // Use the single SaifCord app icon from the main browser assets.
-import iconBase64 from "file://../../../browser/icon.png?base64";
+import iconBase64 from "file://../../../browser/SaifCord.png?base64";
 
 export const SAIFCORD_LOGO = `data:image/png;base64,${iconBase64}`;
 
