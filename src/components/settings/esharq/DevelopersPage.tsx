@@ -166,6 +166,12 @@ export function DevelopersPage() {
                     الإسناد الكامل وشروط الاستخدام والتوزيع.
                 </p>
             </section>
+
+            <section className="saifcord-devs-credits" aria-label="Contributors">
+                <div className="saifcord-devs-credits-heading">
+                    <h2>Contributors</h2>
+                </div>
+            </section>
         </div>
     );
 }
