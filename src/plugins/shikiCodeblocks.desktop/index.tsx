@@ -50,8 +50,7 @@ export default definePlugin({
             find: "code_block:function(",
             replacement: {
                 match: /return(?=\(0,\i\.jsx\)\("pre",.{0,220}?\{code:(\i),lang:(\i),)/,
-                replace: "return $self.renderNativeHighlighter({content:$1,lang:$2});        {
-            find: "#{intl::PREVIEW_NUM_LINES}","
+                replace: "return $self.renderNativeHighlighter({content:$1,lang:$2});$&"
             }
         },
         {
