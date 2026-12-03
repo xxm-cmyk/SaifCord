@@ -59,6 +59,9 @@ const SAUDICORD_TIER_META = {
 const tierIcon = (tier: keyof typeof SAUDICORD_TIER_META) =>
     SAUDICORD_BADGES + SAUDICORD_TIER_META[tier].img;
 
+type SaudiCordHighlight = { ar: string; en: string; };
+let SaudiCordHighlights = {} as Record<string, SaudiCordHighlight>;
+
 type SaifCordBadgeLabel = { ar: string; en: string; };
 type SaifCordBadgeEntry = Record<string, SaifCordBadgeLabel>;
 let SaifCordBadges = {} as Record<string, SaifCordBadgeEntry>;
