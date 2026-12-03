@@ -39,10 +39,7 @@ export default definePlugin({
             find: "code_block:function(",
             replacement: {
                 match: /code_block:function\(\i\)\{let\{language:\i,content:(\i)\}=\i;/,
-                replace: "        }
-    ],
-
-    unindent(str: string)$1=$self.unindent($1);"
+                replace: "$&$1=$self.unindent($1);"
             }
         }
     ],
