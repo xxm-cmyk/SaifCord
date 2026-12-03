@@ -54,7 +54,8 @@ export default function SfPackageUpdater() {
         setStatus(t("جارٍ تجهيز التحديث. سيُغلق Discord ثم يُطبّق التحديث ويُعاد تشغيله…", "Preparing the update. Discord will close, apply the update, and restart…"));
         try {
             const result = await VencordNative.updater.applySfPackage();
-            if (!result.ok || !result.value) throw new Error(result.error?.message ?? "Could not start the update helper.");
+            if (!result.ok) throw new Error(result.error?.message ?? "Could not start the update helper.");
+            if (!result.value) throw new Error("The update helper did not start.");
         } catch (error) {
             setStatus(error instanceof Error ? error.message : String(error));
             setBusy(false);
