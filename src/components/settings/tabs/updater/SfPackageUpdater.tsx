@@ -7,7 +7,7 @@ import { Button } from "@components/Button";
 import { Flex } from "@components/Flex";
 import { Paragraph } from "@components/Paragraph";
 import { t } from "@utils/esharqI18n";
-import { React, useState } from "@webpack/common";
+import { useState } from "@webpack/common";
 
 interface SfPackageInfo {
     version: string;
@@ -33,6 +33,7 @@ export default function SfPackageUpdater() {
             const result = await VencordNative.updater.pickSfPackage();
             if (!result.ok) throw new Error(result.error?.message ?? "Package verification failed.");
             if (!result.value) {
+                setPackageInfo(null);
                 setStatus("");
                 return;
             }
