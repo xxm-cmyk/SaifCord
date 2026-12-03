@@ -18,7 +18,7 @@ const SIGNATURE_BYTES = 64;
 const MAX_MANIFEST_BYTES = 16 * 1024;
 const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
 const PUBLIC_KEY = createPublicKey({
-    key: Buffer.from("MCowBQYDK2VwAyEAea+VD7hOTnQGQPfFZwQz+qV4Z16zaM5IEPfnmyBp0Rg=", "base64"),
+    key: Buffer.from("MCowBQYDK2VwAyEA+Q9Sz3T8LCX1ZRDOxEIKqScHMs5f64YE/c4epTu2VY8=", "base64"),
     format: "der",
     type: "spki"
 });
