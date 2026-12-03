@@ -59,8 +59,58 @@ const SAUDICORD_TIER_META = {
 const tierIcon = (tier: keyof typeof SAUDICORD_TIER_META) =>
     SAUDICORD_BADGES + SAUDICORD_TIER_META[tier].img;
 
-type SaudiCordHighlight = { ar: string; en: string; };
-let SaudiCordHighlights = {} as Record<string, SaudiCordHighlight>;
+type SaifCordBadgeLabel = { ar: string; en: string; };
+type SaifCordBadgeEntry = Record<string, SaifCordBadgeLabel>;
+let SaifCordBadges = {} as Record<string, SaifCordBadgeEntry>;
+
+const badgeImage = (folder: string) =>
+    `${SAUDICORD_BADGES}${encodeURIComponent(folder)}/${encodeURIComponent(folder.toLowerCase())}.png`;
+
+const SaifCordTeamBadge: ProfileBadge = {
+    id: "saifcord_team_badges",
+    description: "شارة SaifCord · SaifCord Badge",
+    position: BadgePosition.START,
+    shouldShow: ({ userId }) => Object.values(SaifCordBadges).some(entries => Boolean(entries[userId])),
+    component: ({ userId }: BadgeUserArgs) => (
+        <>
+            {Object.entries(SaifCordBadges).map(([folder, entries]) => {
+                const label = entries[userId];
+                if (!label) return null;
+                const name = t(label.ar, label.en);
+                return (
+                    <Tooltip key={folder} text={name}>
+                        {({ onMouseEnter, onMouseLeave }) => (
+                            <span className="saifcord-tier-badge" role="img" aria-label={name}
+                                onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+                                <img src={badgeImage(folder)} alt="" />
+                            </span>
+                        )}
+                    </Tooltip>
+                );
+            })}
+        </>
+    ),
+};
+
+const SaifCordTeamChatBadges = ({ userId }: { userId: string; }) => (
+    <>
+        {Object.entries(SaifCordBadges).map(([folder, entries]) => {
+            const label = entries[userId];
+            if (!label) return null;
+            const name = t(label.ar, label.en);
+            return (
+                <Tooltip key={folder} text={name}>
+                    {({ onMouseEnter, onMouseLeave }) => (
+                        <span className="saifcord-tier-chat-badge" role="img" aria-label={name}
+                            onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+                            <img src={badgeImage(folder)} alt="" />
+                        </span>
+                    )}
+                </Tooltip>
+            );
+        })}
+    </>
+);
 
 
 // شارة الرتبة الممنوحة (واحدة لكلّ عضو — أعلى رتبة يملكها). الصقل البصريّ
@@ -489,17 +539,26 @@ async function loadBadges(url: string, noCache = false) {
 
 async function loadAllBadges(noCache = false) {
     const vencordBadges = await loadBadges("https://badges.vencord.dev/badges.json", noCache);
-    // SaifCord team data: owner/admin arrays + highlight map keyed by Discord user ID.
+    // Generic SaifCord badges: folder name => Discord user ID => localized label.
     const team = await loadBadges("https://raw.githubusercontent.com/xxm-cmyk/SaifCord-Bored/main/team.json", noCache).catch(() => null);
 
     DonorBadges = vencordBadges;
     EsharqCustomBadges = {};
     EsharqSelfServeBadges = {};
     EsharqVisibility = {};
-    setSaudiCordTeam(team);
-    SaudiCordHighlights = team?.highlight && typeof team.highlight === "object"
-        ? team.highlight as Record<string, SaudiCordHighlight>
-        : {};
+    const badgeGroups = team?.badges && typeof team.badges === "object" ? team.badges : {};
+    SaifCordBadges = Object.fromEntries(
+        Object.entries(badgeGroups).filter(([folder, entries]) =>
+            typeof folder === "string" && /^[a-z0-9 _-]+$/i.test(folder)
+            && entries && typeof entries === "object" && !Array.isArray(entries)
+        ).map(([folder, entries]) => [folder, Object.fromEntries(
+            Object.entries(entries as Record<string, unknown>).filter(([, label]) =>
+                label && typeof label === "object"
+                && typeof (label as any).ar === "string"
+                && typeof (label as any).en === "string"
+            )
+        )])
+    );
     EsharqDonorBadges = {};
     // 🔴 **لا تُطعَم `EquicordDonorBadges`**: `api/Badges.ts` يرسمها شارةَ ملفٍّ
     // بنفسها (`getEquicordDonorBadges`)، فوضع داعمينا فيها يرسم صورة الرتبة
@@ -605,7 +664,7 @@ export default definePlugin({
     // 🔴 القائمة **بعكس ترتيب العرض**: كل شارة START تُدسّ في الأوّل، فآخر ما
     // هنا يظهر أوّلاً. المطلوب: شارات إشراق (الرتبة ثمّ المستخدم) قبل الصور
     // التي يختارها الأعضاء (المخصّصة ثمّ الذاتية).
-    userProfileBadges: [UserPluginContributorBadge, EquicordContributorBadge, ContributorBadge, SaudiCordHighlightBadge, EsharqUserBadge, EsharqTierBadge],
+    userProfileBadges: [UserPluginContributorBadge, EquicordContributorBadge, ContributorBadge, SaifCordTeamBadge],
 
     async start() {
         // يلتقط الرابط الموقَّع من ردّ /badge حتى يعمل التحكّم العامّ من داخل
@@ -615,20 +674,10 @@ export default definePlugin({
         clearInterval(intervalId);
         intervalId = setInterval(loadAllBadges, 1000 * 60 * 30); // 30 minutes
 
-        // شارة واحدة لكلّ عضو في المحادثة: رتبته. لا تُكدَّس شارتان بجانب الاسم.
-        addMessageDecoration("esharq-tier", ({ message }) => {
+        addMessageDecoration("saifcord-team-badges", ({ message }) => {
             const id = message?.author?.id ?? "";
-            return esharqTierOf(id) && badgeVisible(id, "tier", "chat")
-                ? <EsharqTierChatBadge userId={id} /> : null;
-        });
-        addMessageDecoration("esharq-custom", ({ message }) => {
-            const id = message?.author?.id ?? "";
-            return id in EsharqCustomBadges && badgeVisible(id, "custom", "chat")
-                ? <EsharqCustomChatBadge userId={id} /> : null;
-        });
-        addMessageDecoration("esharq-selfserve", ({ message }) => {
-            const id = message?.author?.id ?? "";
-            return selfServeVisible(id, "chat") ? <EsharqSelfServeChatBadge userId={id} /> : null;
+            return Object.values(SaifCordBadges).some(entries => Boolean(entries[id]))
+                ? <SaifCordTeamChatBadges userId={id} /> : null;
         });
     },
 
@@ -637,9 +686,7 @@ export default definePlugin({
         stopLinkCapture();
         // الأسماء هنا يجب أن تطابق ما سُجّل في start() بالضبط. كانت تُزيل زخارف
         // «مطوّر/متبرّع/مساهم» التي زالت مع الرتب القديمة، وتترك «الرتبة» معلّقة.
-        removeMessageDecoration("esharq-tier");
-        removeMessageDecoration("esharq-custom");
-        removeMessageDecoration("esharq-selfserve");
+        removeMessageDecoration("saifcord-team-badges");
     },
 
     getBadges(profile: { userId: string; guildId: string; }) {
