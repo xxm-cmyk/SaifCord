@@ -175,6 +175,28 @@ function MentionWrapper({ data, UserMention, RoleMention, parse, props }: Mentio
     );
 }
 
+function fetchUserOnHover(id: string) {
+    if (!id || fetching.has(id) || UserStore.getUser(id)) return;
+
+    const fetch = () => {
+        fetching.add(id);
+        queue.unshift(() =>
+            getUser(id)
+                .catch(error => {
+                    if (error?.status === 429) {
+                        queue.unshift(() => sleep((error?.body?.retry_after ?? 1) * 1000).then(fetch));
+                    }
+                })
+                .finally(() => {
+                    fetching.delete(id);
+                    return sleep(300);
+                })
+        );
+    };
+
+    fetch();
+}
+
 export default definePlugin({
     name: "ValidUser",
     description: "Adds proper validation to user mentions",
@@ -198,8 +220,18 @@ export default definePlugin({
                 match: /unknownUserMentionPlaceholder:/,
                 replace: "$&false&&"
             }
+        },
+        {
+            find: ".USER_MENTION)",
+            replacement: {
+                // Native markdown passes the uncached user ID to the mention component.
+                match: /(?=onClick:\i,onContextMenu:\i,children:\i\})/,
+                replace: "onMouseEnter:()=>$self.fetchUserOnHover(arguments[0]?.userId),"
+            }
         }
     ],
+
+    fetchUserOnHover,
 
     renderMention(RoleMention, UserMention, data, parse, props) {
         return (
