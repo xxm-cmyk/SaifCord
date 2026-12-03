@@ -152,26 +152,14 @@ export default definePlugin({
             find: "#{intl::STATUS_MENU_LABEL}",
             replacement: {
                 match: /\}\)\}\),.{0,100}children:\[\i,\i,\i/,
-                replace: "        {
-            find: "#{intl::STATUS_MENU_LABEL}",
-            replacement: {
-                match: /(popoutContainerRef:\i,forceOpen:\i\}\))(?=\])/,
-                replace: "$1,$self.render()"
-            }
-        },,$self.render()"
+                replace: "$&,$self.render()"
             }
         },
         {
             find: "#{intl::STATUS_MENU_LABEL}",
             replacement: {
                 match: /\.TAKE_ACTION\),\i\(\)\},ref:\i\}\),\i,\i,\i,\i/,
-                replace: "        {
-            find: "#{intl::STATUS_MENU_LABEL}",
-            replacement: {
-                match: /(popoutContainerRef:\i,forceOpen:\i\}\))(?=\])/,
-                replace: "$1,$self.render()"
-            }
-        },,$self.render()"
+                replace: "$&,$self.render()"
             }
         },
         {
