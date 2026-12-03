@@ -117,23 +117,6 @@ function isOurs() {
         return !!index && referencesPayload(index.toString("utf8"));
     } catch { return false; }
 }
-function quarantinePreviousClients() {
-    const candidates = [
-        ["Vencord", join(roaming, "Vencord")],
-        ["BetterDiscord", join(roaming, "BetterDiscord")],
-        ["OpenAsar", join(roaming, "OpenAsar")]
-    ];
-    const found = candidates.filter(([, path]) => existsSync(path));
-    if (!found.length) return;
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const destination = join(PAYLOAD_DIR, "previous-clients-backup", stamp);
-    mkdirSync(destination, { recursive: true });
-    for (const [name, path] of found) {
-        const target = join(destination, name);
-        guarded(() => renameSync(path, target), name);
-        console.log("تم نقل ملفات " + name + " إلى نسخة احتياطية: " + target);
-    }
-}
 if (uninstall) {
     if (!isOurs()) fail("التثبيت الحالي ليس SaifCord؛ لم يتم تغيير أي ملف.");
     const restoreFrom = existsSync(SAUDI_BACKUP) ? SAUDI_BACKUP : LEGACY_BACKUP;
@@ -153,7 +136,7 @@ if (isOurs() && !existsSync(SAUDI_BACKUP) && !existsSync(LEGACY_BACKUP))
 if (existsSync(SAUDI_BACKUP) && !isOurs())
     fail("وجدت نسخة احتياطية سابقة لـ SaifCord لكن app.asar ليس تابعاً له. لم يتم تغيير أي ملف.");
 mkdirSync(PAYLOAD_DIR, { recursive: true });
-quarantinePreviousClients();
+// Keep other Discord clients and their data untouched.
 copyFileSync(PAYLOAD_SOURCE, PAYLOAD);
 if (!existsSync(SAUDI_BACKUP)) {
     const restoreSource = existsSync(LEGACY_BACKUP) ? LEGACY_BACKUP : APP;
