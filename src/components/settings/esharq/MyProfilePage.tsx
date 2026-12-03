@@ -662,8 +662,8 @@ export function MyProfilePage() {
 
                         {opened && (
                             <NoticeStrip>
-                                {t("فُتحت صفحة التحكّم في متصفّحك. اكتب /badge في خادم الخدمة السابقة لتحصل على رابطك إن طُلب منك.",
-                                    "The control page opened in your browser. Type /badge in the previous service's server to get your link if it asks for one.")}
+                                {t("فُتحت صفحة التحكّم في متصفّحك. اكتب /badge في خادم SaifCord لتحصل على رابطك إن طُلب منك.",
+                                    "The control page opened in your browser. Type /badge in the SaifCord server to get your link if it asks for one.")}
                             </NoticeStrip>
                         )}
 
