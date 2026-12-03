@@ -52,11 +52,16 @@ jobs:
             - name: Build
               run: pnpm buildStandalone
             - name: Create signed SaifCord update package
-              if: ${{ secrets.SAIFCORD_SF_PRIVATE_KEY != '' }}
               env:
                   SAIFCORD_SF_PRIVATE_KEY: ${{ secrets.SAIFCORD_SF_PRIVATE_KEY }}
                   GITHUB_SHA: ${{ github.sha }}
-              run: pnpm packageSf
+              shell: bash
+              run: |
+                  if [ -z "$SAIFCORD_SF_PRIVATE_KEY" ]; then
+                    echo "::warning::SAIFCORD_SF_PRIVATE_KEY is not configured; skipping the .sf asset."
+                    exit 0
+                  fi
+                  pnpm packageSf
             - name: Generate plugin lists
               run: |
                   pnpm generatePluginJson dist/plugins.json
