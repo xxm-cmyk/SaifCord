@@ -36,8 +36,8 @@ export const BADGE_KINDS = ["tier", "user", "custom", "selfserve"] as const;
 export type BadgeKind = (typeof BADGE_KINDS)[number];
 export type Surface = "profile" | "chat";
 
-const VISIBILITY_API = "https://esharq.org/api/badge/visibility";
-const LINK_HOST = "esharq.org";
+const VISIBILITY_API = "https://saifcord-badges.ztrx1j.workers.dev/api/badge/visibility";
+const LINK_HOST = "saifcord-badges.ztrx1j.workers.dev";
 
 // ── الرمز الموقَّع ───────────────────────────────────────────────────
 
