@@ -25,6 +25,8 @@ jobs:
 
             - name: Lint & Test if desktop version compiles
               run: pnpm test
+              env:
+                  LINT_PATCHES_VERBOSE: "1"
 
             - name: Test if web version compiles
               run: pnpm buildWeb
