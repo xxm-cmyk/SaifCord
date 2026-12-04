@@ -22,8 +22,8 @@ interface AnnouncementResponse {
 }
 
 const FEED_URL = "https://raw.githubusercontent.com/xxm-cmyk/SaifCord/main/saifcord-updates.json";
-const TAB_ID = "private-channels-0___saifcord-updates";
-const TAB_SELECTOR = 'a[data-list-item-id$="___saifcord-updates"]';
+const TAB_ID = "private-channels-0__saifcord-updates";
+const TAB_SELECTOR = 'a[data-list-item-id$="__saifcord-updates"]';
 
 function isAnnouncement(value: unknown): value is Announcement {
     if (typeof value !== "object" || value === null) return false;
@@ -221,13 +221,13 @@ function ensureUpdatesTab(): void {
     if (document.querySelector(TAB_SELECTOR)) return;
 
     const anchor = document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="___quests"]'
+        'a[data-list-item-id$="__quests"]'
     ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="___nitro"]'
+        'a[data-list-item-id$="__nitro"]'
     ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="___shop"]'
+        'a[data-list-item-id$="__shop"]'
     ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="___friends"]'
+        'a[data-list-item-id$="__friends"]'
     );
 
     if (!anchor?.parentElement) return;
