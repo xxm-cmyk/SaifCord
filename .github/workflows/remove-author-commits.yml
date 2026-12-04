@@ -1,0 +1,64 @@
+name: Remove GitHub author commits
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type REMOVE thororen1234 FROM MAIN to confirm'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rewrite-main-history
+  cancel-in-progress: false
+
+jobs:
+  rewrite:
+    if: ${{ inputs.confirm == 'REMOVE thororen1234 FROM MAIN' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full main history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Record current main head
+        id: head
+        shell: bash
+        run: echo "sha=$(git rev-parse refs/remotes/origin/main)" >> "$GITHUB_OUTPUT"
+
+      - name: Find commits authored by the GitHub account
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/commits?sha=main&author=thororen1234&per_page=100" --jq '.[].sha' > /tmp/remove-shas.txt
+          COUNT=$(grep -c . /tmp/remove-shas.txt || true)
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          echo "Found $COUNT matching commit(s) on main."
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No matching commits found; nothing to rewrite."
+            exit 0
+          fi
+
+      - name: Install git-filter-repo
+        if: steps.find.outputs.count != '0'
+        run: pip install git-filter-repo
+
+      - name: Rewrite main without those commits
+        if: steps.find.outputs.count != '0'
+        shell: bash
+        run: |
+          export REMOVE_SHAS="$(tr '\n' ' ' < /tmp/remove-shas.txt)"
+          CALLBACK='import os
+          if commit.original_id.decode() in os.environ["REMOVE_SHAS"].split():
+              commit.skip()'
+          git filter-repo --force --refs refs/heads/main --commit-callback "$CALLBACK"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin refs/heads/main:refs/heads/main --force-with-lease=refs/heads/main:${{ steps.head.outputs.sha }}
