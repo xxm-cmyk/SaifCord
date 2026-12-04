@@ -42,10 +42,6 @@ jobs:
           COUNT=$(grep -c . /tmp/remove-shas.txt || true)
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "Found $COUNT matching commit(s) on main."
-          if [ "$COUNT" -eq 0 ]; then
-            echo "No matching commits found; nothing to rewrite."
-            exit 0
-          fi
 
       - name: Install git-filter-repo
         if: steps.find.outputs.count != '0'
@@ -56,9 +52,12 @@ jobs:
         shell: bash
         run: |
           export REMOVE_SHAS="$(tr '\n' ' ' < /tmp/remove-shas.txt)"
-          CALLBACK='import os
+          CALLBACK="$(cat <<'PY'
+          import os
           if commit.original_id.decode() in os.environ["REMOVE_SHAS"].split():
-              commit.skip()'
+              commit.skip()
+          PY
+          )"
           git filter-repo --force --refs refs/heads/main --commit-callback "$CALLBACK"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin refs/heads/main:refs/heads/main --force-with-lease=refs/heads/main:${{ steps.head.outputs.sha }}
