@@ -22,8 +22,6 @@ interface AnnouncementResponse {
 }
 
 const FEED_URL = "https://raw.githubusercontent.com/xxm-cmyk/SaifCord/main/saifcord-updates.json";
-const TAB_ID = "private-channels-0__saifcord-updates";
-const TAB_SELECTOR = 'a[data-list-item-id$="__saifcord-updates"]';
 
 function isAnnouncement(value: unknown): value is Announcement {
     if (typeof value !== "object" || value === null) return false;
@@ -150,7 +148,18 @@ function openUpdates(): void {
     openModal(modalProps => <UpdatesModal modalProps={modalProps} />);
 }
 
-const mountedRoots = new Map<HTMLAnchorElement, { unmount(): void; }>();
+const mountedRoots = new Map<HTMLElement, { unmount(): void; }>();
+
+const HOME_TAB_SELECTORS = [
+    'a[data-list-item-id$="___friends"]',
+    'a[data-list-item-id$="___nitro"]',
+    'a[data-list-item-id$="___shop"]',
+    'a[data-list-item-id$="___quests"]'
+];
+
+function getTabItem(anchor: HTMLAnchorElement): HTMLElement {
+    return anchor.closest<HTMLElement>('li, [class*="listItem"], [role="listitem"]') ?? anchor.parentElement ?? anchor;
+}
 
 function cleanupRemovedTabs(): void {
     for (const [element, root] of mountedRoots) {
@@ -176,20 +185,26 @@ function replaceTabText(tab: HTMLAnchorElement, label: string): void {
     }
 }
 
-function createUpdatesTab(template: HTMLAnchorElement): HTMLAnchorElement {
-    const tab = template.cloneNode(true) as HTMLAnchorElement;
+function createUpdatesTab(templateAnchor: HTMLAnchorElement): HTMLElement {
+    const templateItem = getTabItem(templateAnchor);
+    const item = templateItem.cloneNode(true) as HTMLElement;
+    const tab = item.matches("a") ? item as HTMLAnchorElement : item.querySelector<HTMLAnchorElement>("a");
+
+    if (!tab) return item;
+
     const label = t("التحديثات", "Updates");
 
+    item.id = "saifcord-updates-list-item";
     tab.id = "saifcord-updates-tab";
     tab.href = "#saifcord-updates";
-    tab.setAttribute("data-list-item-id", TAB_ID);
+    tab.setAttribute("data-list-item-id", "private-channels-0___saifcord-updates");
     tab.setAttribute("data-testid", "saifcord-updates-tab");
     tab.setAttribute("aria-label", label);
     tab.setAttribute("title", label);
     tab.removeAttribute("aria-current");
     tab.removeAttribute("aria-describedby");
 
-    for (const element of [tab, ...Array.from(tab.querySelectorAll<HTMLElement>("*"))]) {
+    for (const element of [item, ...Array.from(item.querySelectorAll<HTMLElement>("*"))]) {
         element.removeAttribute("aria-current");
         element.classList.remove(...Array.from(element.classList).filter(name => /selected|active/i.test(name)));
     }
@@ -204,7 +219,7 @@ function createUpdatesTab(template: HTMLAnchorElement): HTMLAnchorElement {
 
         const root = createRoot(iconHost);
         root.render(<BackupRestoreIcon width={20} height={20} />);
-        mountedRoots.set(tab, root);
+        mountedRoots.set(item, root);
     }
 
     tab.addEventListener("click", event => {
@@ -214,26 +229,34 @@ function createUpdatesTab(template: HTMLAnchorElement): HTMLAnchorElement {
         openUpdates();
     }, true);
 
-    return tab;
+    return item;
 }
 
 function ensureUpdatesTab(): void {
-    if (document.querySelector(TAB_SELECTOR)) return;
+    if (document.querySelector('a[data-list-item-id$="___saifcord-updates"]')) return;
 
-    const anchor = document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="__quests"]'
-    ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="__nitro"]'
-    ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="__shop"]'
-    ) ?? document.querySelector<HTMLAnchorElement>(
-        'a[data-list-item-id$="__friends"]'
-    );
+    const anchors = HOME_TAB_SELECTORS
+        .map(selector => document.querySelector<HTMLAnchorElement>(selector))
+        .filter((anchor): anchor is HTMLAnchorElement => anchor !== null);
 
-    if (!anchor?.parentElement) return;
+    const friendsAnchor = anchors.find(anchor => anchor.matches(HOME_TAB_SELECTORS[0]));
+    if (!friendsAnchor) return;
 
-    const tab = createUpdatesTab(anchor);
-    anchor.parentElement.insertBefore(tab, anchor.nextSibling);
+    const friendsItem = getTabItem(friendsAnchor);
+    const parent = friendsItem.parentElement;
+    if (!parent) return;
+
+    // Insert as a sibling list item after the existing Home tabs, never inside Quests/Nitro.
+    const siblingItems = anchors
+        .map(getTabItem)
+        .filter(item => item.parentElement === parent);
+
+    const lastExistingItem = siblingItems.reduce((last, item) =>
+        last.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING ? item : last
+    , friendsItem);
+
+    const tabItem = createUpdatesTab(anchors.find(anchor => anchor.matches(HOME_TAB_SELECTORS[3])) ?? friendsAnchor);
+    parent.insertBefore(tabItem, lastExistingItem.nextSibling);
 }
 
 let observer: MutationObserver | undefined;
