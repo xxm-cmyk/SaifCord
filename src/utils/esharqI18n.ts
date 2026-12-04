@@ -4,7 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { prefsReady, readPluginsArabic } from "./esharqPrefs";
+import { prefsReady, readArabicStyle, readPluginsArabic } from "./esharqPrefs";
+import { toSaudiArabic } from "./saudiArabic";
 
 /**
  * Frozen, per-session snapshot of the plugin-localization flag. Captured once on
@@ -18,7 +19,7 @@ import { prefsReady, readPluginsArabic } from "./esharqPrefs";
  * المفتاح يسكن الآن في إعدادات DiscordArabicizer (باسم `pluginsArabic`) بدل إضافة
  * Settings؛ يتكفّل esharqPrefs بالقراءة وبالترحيل من المفتاح القديم.
  */
-let arabicModeSnapshot: boolean | undefined;
+let arabicModeSnapshot: boolean | undefined;\nlet arabicStyleSnapshot: "formal" | "saudi" | undefined;
 
 export function isArabicMode(): boolean {
     if (arabicModeSnapshot !== undefined) return arabicModeSnapshot;
@@ -52,5 +53,5 @@ const PDI = String.fromCharCode(0x2069);
 export function t(ar: string, en: string): string {
     if (!isArabicMode()) return en;
     // RLI…PDI يفرض اتجاه RTL ويعزل ما بداخله عن اتجاه الحاوية (يعالج النص المختلط عربي/لاتيني).
-    return HAS_ARABIC.test(ar) ? RLI + ar + PDI : ar;
+    if (arabicStyleSnapshot === undefined && prefsReady()) arabicStyleSnapshot = readArabicStyle();\n    const localized = (arabicStyleSnapshot ?? "formal") === "saudi" ? toSaudiArabic(ar) : ar;\n    return HAS_ARABIC.test(localized) ? RLI + localized + PDI : localized;
 }
