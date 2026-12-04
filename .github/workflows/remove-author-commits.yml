@@ -52,12 +52,11 @@ jobs:
         shell: bash
         run: |
           export REMOVE_SHAS="$(tr '\n' ' ' < /tmp/remove-shas.txt)"
-          CALLBACK="$(cat <<'PY'
-          import os
-          if commit.original_id.decode() in os.environ["REMOVE_SHAS"].split():
-              commit.skip()
-          PY
-          )"
+          CALLBACK=
+          git filter-repo --force --refs refs/heads/main --commit-callback "$CALLBACK"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin refs/heads/main:refs/heads/main --force-with-lease=refs/heads/main:${{ steps.head.outputs.sha }}
+import os\nif commit.original_id.decode() in os.environ["REMOVE_SHAS"].split():\n    commit.skip()'
           git filter-repo --force --refs refs/heads/main --commit-callback "$CALLBACK"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin refs/heads/main:refs/heads/main --force-with-lease=refs/heads/main:${{ steps.head.outputs.sha }}
