@@ -35,7 +35,7 @@ const PLUGIN = "DiscordArabicizer";
 const LEGACY_PLUGIN = "Settings";
 
 type PluginStore = Record<string, Record<string, unknown> | undefined> | undefined;
-type PrefKey = "pluginsArabic" | "arabicFont" | "gregorianDates";
+type PrefKey = "pluginsArabic" | "arabicFont" | "gregorianDates" | "arabicStyle";
 
 /** قيمة مخزّنة صراحةً في إضافة (أو undefined إن لم يلمسها المستخدم قط). */
 function storedInPlugin(plugin: string, key: string): unknown {
@@ -118,7 +118,7 @@ function migrateOnce(): void {
     const store = Settings as Record<string, any>;
     const carried: Record<string, unknown> = {};
 
-    for (const key of ["pluginsArabic", "arabicFont"] as PrefKey[]) {
+    for (const key of ["pluginsArabic", "arabicFont", "arabicStyle"] as PrefKey[]) {
         const inherited = inheritedValue(key);
         if (inherited !== undefined) carried[key] = inherited;
     }
@@ -159,4 +159,10 @@ export function readArabicFont(): unknown {
  */
 export function readGregorianDates(): boolean {
     return read("gregorianDates") === true;
+}
+
+
+/** أسلوب العربية المختار: فصحى افتراضياً أو لهجة سعودية اختيارية. */
+export function readArabicStyle(): "formal" | "saudi" {
+    return read("arabicStyle") === "saudi" ? "saudi" : "formal";
 }
