@@ -3,10 +3,10 @@
  * Blurs and blocks the client until the current account joins the official server.
  * Membership is rechecked continuously so leaving the server restores the gate.
  */
-import { SAUDICORD_GUILD_ID } from "@utils/constants";
+import { SAIFCORD_GUILD_ID } from "@utils/constants";
 import { GuildStore } from "@webpack/common";
 
-const INVITE_URL = "https://discord.gg/82easyTBeM";
+const INVITE_URL = "https://discord.gg/Xtd7YsQVNA";
 const ROOT_ID = "saifcord-membership-gate";
 const STYLE_ID = "saifcord-membership-gate-style";
 const CHECK_INTERVAL = 2_000;
@@ -16,7 +16,7 @@ let root: HTMLDivElement | undefined;
 
 function isMember(): boolean {
     try {
-        return GuildStore.getGuildIds().includes(SAUDICORD_GUILD_ID);
+        return GuildStore.getGuildIds().includes(SAIFCORD_GUILD_ID);
     } catch (error) {
         console.error("[SaifCord] Membership check failed:", error);
         return false;
