@@ -162,8 +162,23 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     ];
 
     const pluginDetails = pluginInfo.find(p => p.condition);
+    const vencordSource = pluginInfo.find(p => p.alt === "Vencord");
 
-    const sourceBadge = pluginDetails ? (
+    // Every Vencord plugin is also part of the SaifCord build. Show both
+    // identities together instead of replacing the upstream source badge.
+    const sourceBadge = isVencordPlugin && vencordSource ? (
+        <div className={cl("source-badges")}>
+            <img src={USERPLUGINS_ICON_URI} alt="SaifCord" className={cl("source")} />
+            <img src={vencordSource.src} alt="Vencord" className={cl("source")} />
+            {isModifiedPlugin && (
+                <img
+                    src="https://equicord.org/assets/icons/equicord/modified.png"
+                    alt="Modified"
+                    className={cl("source")}
+                />
+            )}
+        </div>
+    ) : pluginDetails ? (
         <img
             src={pluginDetails.src}
             alt={pluginDetails.alt}
@@ -171,8 +186,10 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
         />
     ) : null;
 
-    // 🔴 اسم المصدر يبقى على شارته — لا يُمحى بشرحٍ آخر.
-    const tooltip = pluginDetails?.title || "Unknown Plugin";
+    // Keep the source names explicit in the tooltip.
+    const tooltip = isVencordPlugin
+        ? (isModifiedPlugin ? "Modified SaifCord + Vencord Plugin" : "SaifCord + Vencord Plugin")
+        : pluginDetails?.title || "Unknown Plugin";
 
     // والشرح يوضع على المفتاح نفسه، وهو ما يُحوّم عليه من يراه رمادياً.
     const toggleTooltip = hiddenByBisect
