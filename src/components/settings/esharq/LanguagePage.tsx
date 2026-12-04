@@ -11,7 +11,7 @@ import { FormSwitch } from "@components/FormSwitch";
 import { applyArabicFont, ARABIC_FONTS } from "@utils/esharqFont";
 import { t } from "@utils/esharqI18n";
 import { ARABIC_LOCALE, arabicTableSize } from "@utils/esharqLocale";
-import { readArabicFont, readGregorianDates, readPluginsArabic, writeSaudiCordPref } from "@utils/esharqPrefs";
+import { readArabicFont, readArabicStyle, readGregorianDates, readPluginsArabic, writeSaudiCordPref } from "@utils/esharqPrefs";
 import { setGregorianDates } from "@utils/gregorianDates";
 import { relaunch } from "@utils/native";
 import { Alerts, Forms, Select, UserSettingsActionCreators, useState } from "@webpack/common";
@@ -73,6 +73,8 @@ function Card({ title, subtitle, children, index }: {
 export function LanguagePage() {
     const [locale, setLocaleState] = useState(currentLocale());
     const [pluginsArabic, setPluginsArabic] = useState(readPluginsArabic());
+    const [arabicStyle, setArabicStyle] = useState(readArabicStyle());
+    const [styleRestartPending, setStyleRestartPending] = useState(false);
 
     // 🔴 لغة الإضافات **لقطة مجمَّدة** عند الإقلاع: تُقرأ مرّة ثم تُثبَّت،
     // فتبديلها لا يُغيّر حرفاً على الشاشة حتى يُعاد التشغيل. وكان النصّ
@@ -162,6 +164,55 @@ export function LanguagePage() {
 
             <Card
                 index={1}
+                title={t("أسلوب اللغة", "Language style")}
+                subtitle={t(
+                    "اختر طريقة صياغة النصوص العربية. الفصحى هي الافتراضية، واللهجة السعودية اختيارية. النصوص اللي ما لها صياغة سعودية جاهزة بتبقى بالفصحى.",
+                    "Choose how Arabic text is phrased. Fusha is the default, and Saudi Arabic is optional. Strings without a curated Saudi equivalent remain in Fusha."
+                )}
+            >
+                <Select
+                    options={[
+                        { label: t("العربية الفصحى", "Modern Standard Arabic"), value: "formal" },
+                        { label: t("اللهجة السعودية", "Saudi Arabic"), value: "saudi" }
+                    ]}
+                    isSelected={(value: string) => value === arabicStyle}
+                    serialize={(value: string) => value}
+                    select={(value: string) => {
+                        const next = value === "saudi" ? "saudi" : "formal";
+                        writeSaudiCordPref("arabicStyle", next);
+                        setArabicStyle(next);
+                        setStyleRestartPending(true);
+                        Alerts.show({
+                            title: t("إعادة تشغيل مطلوبة", "Restart required"),
+                            body: t(
+                                "تم حفظ أسلوب اللغة. أعد تشغيل SaifCord عشان تتطبّق الصياغة الجديدة على واجهة ديسكورد والإضافات.",
+                                "The language style is saved. Restart SaifCord to apply the new phrasing to Discord and plugin text."
+                            ),
+                            confirmText: t("إعادة التشغيل الآن", "Restart now"),
+                            cancelText: t("لاحقاً", "Later"),
+                            onConfirm: relaunch
+                        });
+                    }}
+                    closeOnSelect={true}
+                />
+                {styleRestartPending && (
+                    <NoticeStrip>
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: UNIT * 2, flexWrap: "wrap" }}>
+                            <span>{IS_WEB
+                                ? t("الإعداد محفوظ. أعد تحميل الصفحة لتطبيق أسلوب اللغة.", "Saved. Reload the page to apply the language style.")
+                                : t("الإعداد محفوظ، ويسري بعد إعادة تشغيل SaifCord.", "Saved. The language style takes effect after restarting SaifCord.")}</span>
+                            {!IS_WEB && (
+                                <Button className="esharq-press" size="small" onClick={relaunch}>
+                                    {t("إعادة التشغيل الآن", "Restart now")}
+                                </Button>
+                            )}
+                        </div>
+                    </NoticeStrip>
+                )}
+            </Card>
+
+            <Card
+                index={2}
                 title={t("لغة الإضافات", "Plugins language")}
                 subtitle={t(
                     "يُعرّب وصف الإضافات مع إعداداتها. وهي منفصلة عن لغة ديسكورد: تستطيع إبقاء ديسكورد إنجليزياً ولوحة SaifCord عربية، أو العكس.",
