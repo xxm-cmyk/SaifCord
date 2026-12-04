@@ -5,6 +5,7 @@
 
 import { BackupRestoreIcon } from "@components/Icons";
 import { t } from "@utils/esharqI18n";
+import definePlugin from "@utils/types";
 import type { RenderModalProps } from "@vencord/discord-types";
 import { Modal, createRoot, openModal, useEffect, useState } from "@webpack/common";
 
