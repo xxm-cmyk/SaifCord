@@ -61,7 +61,7 @@ function UpdatesModal({ modalProps }: { modalProps: RenderModalProps; }) {
 
                 setAnnouncements(payload.announcements.filter(isAnnouncement));
                 setStatus("loaded");
-            } catch (error) {
+            } catch {
                 if (!controller.signal.aborted) setStatus("error");
             }
         }
@@ -242,16 +242,17 @@ export default definePlugin({
     description: "Adds a public SaifCord announcements tab to Discord's home navigation.",
     authors: [{ name: "SaifCord", id: 0n }],
     tags: ["Utility", "Appearance"],
+    enabledByDefault: true,
 
     start() {
-        if (!document.body) return;
+        if (!document.documentElement) return;
 
         ensureUpdatesTab();
         observer = new MutationObserver(() => {
             cleanupRemovedTabs();
             ensureUpdatesTab();
         });
-        observer.observe(document.body, { childList: true, subtree: true });
+        observer.observe(document.documentElement, { childList: true, subtree: true });
     },
 
     stop() {
