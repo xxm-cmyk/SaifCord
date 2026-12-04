@@ -1,7 +1,7 @@
 {
     "name": "saifcord",
     "private": "true",
-    "version": "1.15.6.4",
+    "version": "1.0.1",
     "description": "SaifCord — an independent, Arabic-first Discord client mod",
     "homepage": "https://github.com/xxm-cmyk/SaifCord#readme",
     "bugs": {
