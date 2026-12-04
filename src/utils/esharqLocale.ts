@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { readArabicStyle } from "./esharqPrefs";
+import { toSaudiMessageParts } from "./saudiArabic";
+
 /**
  * تعريب SaifCord — **على مستوى البيانات، بصفر تكلفة تشغيل**.
  *
@@ -158,7 +161,11 @@ function isolateRtl(parts: readonly MessagePart[]): readonly MessagePart[] {
  */
 export function installArabicTable(table: ArabicMessageTable): void {
     const isolated: Record<string, readonly MessagePart[]> = {};
-    for (const key of Object.keys(table)) isolated[key] = isolateRtl(table[key]);
+    const saudi = readArabicStyle() === "saudi";
+    for (const key of Object.keys(table)) {
+        const parts = saudi ? toSaudiMessageParts(table[key]) as MessagePart[] : table[key];
+        isolated[key] = isolateRtl(parts);
+    }
     (globalThis as Record<string, unknown>)[ARABIC_TABLE_GLOBAL] = isolated;
 }
 
