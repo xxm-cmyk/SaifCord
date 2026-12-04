@@ -119,6 +119,8 @@ export interface Settings {
         migrated: boolean;
         /** لغة أوصاف الإضافات وإعداداتها ولوحة إشراق — الأسماء تبقى إنجليزية. */
         pluginsArabic: boolean;
+        /** أسلوب صياغة النصوص العربية. */
+        arabicStyle: "formal" | "saudi";
         /** مفتاح الخطّ العربي المختار (`tajawal` … `off`). */
         arabicFont: string;
         /**
@@ -189,6 +191,7 @@ const DefaultSettings: Settings = {
     esharq: {
         migrated: false,
         pluginsArabic: false,
+        arabicStyle: "formal",
         arabicFont: "tajawal",
         badgeHidden: {}
     },
