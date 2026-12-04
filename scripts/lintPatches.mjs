@@ -58,7 +58,7 @@ for (const rel of tracked) {
         if (matchM) {
             const src = matchM[1];
             // Greedy wildcards can scan past the first usable anchor and backtrack heavily.
-            // Lazy wildcards in patch expressions stop at the next concrete Discord syntax (property names, delimiters, or identifiers);
+            // Lazy wildcards in patch expressions stop at the next concrete Discord syntax (property names, delimiters, identifiers, or closing tokens);
             // flagging every .*? / .+? produced false positives without identifying a real failure.
             const unbounded = src.match(/\.[+*](?!\?)/);
             if (unbounded) warn(at, "P002", `unbounded greedy ${unbounded[0]} in match`);
