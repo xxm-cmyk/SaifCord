@@ -38,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh api --paginate "repos/\${GITHUB_REPOSITORY}/commits?sha=main&author=thororen1234&per_page=100" --jq '.[].sha' > /tmp/remove-shas.txt
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/commits?sha=main&author=thororen1234&per_page=100" --jq '.[].sha' > /tmp/remove-shas.txt
           COUNT=$(grep -c . /tmp/remove-shas.txt || true)
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "Found $COUNT matching commit(s) on main."
@@ -54,5 +54,5 @@ jobs:
           export REMOVE_SHAS="$(tr '\n' ' ' < /tmp/remove-shas.txt)"
           CALLBACK=$'import os\nif commit.original_id.decode() in os.environ["REMOVE_SHAS"].split():\n    commit.skip()'
           git filter-repo --force --refs refs/heads/main --commit-callback "$CALLBACK"
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/\${GITHUB_REPOSITORY}.git"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin refs/heads/main:refs/heads/main --force-with-lease=refs/heads/main:${{ steps.head.outputs.sha }}
