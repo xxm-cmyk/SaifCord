@@ -276,6 +276,16 @@
     gap: 0;
 }
 
+.vc-plugins-source-badges {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.vc-plugins-source-badges .vc-plugins-source {
+    margin-right: 0;
+}
+
 .vc-plugins-source {
     width: 22px;
     height: 22px;
