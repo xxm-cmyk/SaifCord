@@ -51,7 +51,8 @@ function storedInPlugin(plugin: string, key: string): unknown {
 const LEGACY_KEY: Record<PrefKey, string> = {
     pluginsArabic: "arabicMode",
     arabicFont: "arabicFont",
-    gregorianDates: "gregorianDates"
+    gregorianDates: "gregorianDates",
+    arabicStyle: "arabicStyle"
 };
 
 /** أحدث موضع قديم فيه قيمة صريحة لهذا المفتاح. */
