@@ -19,7 +19,8 @@ import { toSaudiArabic } from "./saudiArabic";
  * المفتاح يسكن الآن في إعدادات DiscordArabicizer (باسم `pluginsArabic`) بدل إضافة
  * Settings؛ يتكفّل esharqPrefs بالقراءة وبالترحيل من المفتاح القديم.
  */
-let arabicModeSnapshot: boolean | undefined;\nlet arabicStyleSnapshot: "formal" | "saudi" | undefined;
+let arabicModeSnapshot: boolean | undefined;
+let arabicStyleSnapshot: "formal" | "saudi" | undefined;
 
 export function isArabicMode(): boolean {
     if (arabicModeSnapshot !== undefined) return arabicModeSnapshot;
@@ -53,5 +54,7 @@ const PDI = String.fromCharCode(0x2069);
 export function t(ar: string, en: string): string {
     if (!isArabicMode()) return en;
     // RLI…PDI يفرض اتجاه RTL ويعزل ما بداخله عن اتجاه الحاوية (يعالج النص المختلط عربي/لاتيني).
-    if (arabicStyleSnapshot === undefined && prefsReady()) arabicStyleSnapshot = readArabicStyle();\n    const localized = (arabicStyleSnapshot ?? "formal") === "saudi" ? toSaudiArabic(ar) : ar;\n    return HAS_ARABIC.test(localized) ? RLI + localized + PDI : localized;
+    if (arabicStyleSnapshot === undefined && prefsReady()) arabicStyleSnapshot = readArabicStyle();
+    const localized = (arabicStyleSnapshot ?? "formal") === "saudi" ? toSaudiArabic(ar) : ar;
+    return HAS_ARABIC.test(localized) ? RLI + localized + PDI : localized;
 }
