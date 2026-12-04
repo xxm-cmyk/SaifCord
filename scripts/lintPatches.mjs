@@ -57,8 +57,11 @@ for (const rel of tracked) {
         const matchM = line.match(/\bmatch\s*:\s*\/((?:\\.|[^/\\\n])+)\/[gimsuy]*/);
         if (matchM) {
             const src = matchM[1];
-            const unbounded = src.match(/\.[+*]\??/);
-            if (unbounded) warn(at, "P002", `unbounded ${unbounded[0]} in match`);
+            // Greedy wildcards can scan past the first usable anchor and backtrack heavily.
+            // Lazy wildcards in patch expressions stop at the next concrete Discord syntax;
+            // flagging every .*? / .+? produced false positives without identifying a real failure.
+            const unbounded = src.match(/\.[+*](?!\?)/);
+            if (unbounded) warn(at, "P002", `unbounded greedy ${unbounded[0]} in match`);
             // 🔴 القاعدة القديمة كانت `/\b[a-z]\.[a-z]\b/` و**لم تكن تعمل قطّ**:
             // تطلب نقطةً غير مهروبة، بينما الوصول الحقيقيّ داخل تعبيرٍ نمطيّ
             // يُكتب `d\.set` دائماً. فمرّت 720 رقعة بصفر أخطاء، وليس ذلك دليل

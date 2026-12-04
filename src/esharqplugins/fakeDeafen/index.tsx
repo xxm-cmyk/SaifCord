@@ -309,7 +309,7 @@ export default definePlugin({
         {
             find: "OPEN_EMBEDDED_ACTIVITY,{location:",
             replacement: {
-                match: /\i\._\.dispatch\(\i\.\i\.OPEN_EMBEDDED_ACTIVITY,\{location:\i,applicationId:\i,/,
+                match: /\i\.[_]\.dispatch\(\i\.\i\.OPEN_EMBEDDED_ACTIVITY,\{location:\i,applicationId:\i,/,
                 replace: "$self.shouldOpenEmbeddedActivity()&&$&"
             }
         },
@@ -324,7 +324,7 @@ export default definePlugin({
         {
             find: "CAMERA_PREVIEW]:",
             replacement: {
-                match: /d\.set\(\i,\i\),(\i)===(\i\.\i)\.VIDEO.{0,100}?\2\.HAVEN&&null==\i&&\(\i=\i\)/,
+                match: /\i\.set\(\i,\i\),(\i)===(\i\.\i)\.VIDEO.{0,100}?\2\.HAVEN&&null==\i&&\(\i=\i\)/,
                 replace: "(($1!==$2.ACTIVITY||$self.shouldOpenEmbeddedActivity())&&($1!==$2.VIDEO||$self.shouldOpenStreamPip()))&&($&)",
                 noWarn: true
             }

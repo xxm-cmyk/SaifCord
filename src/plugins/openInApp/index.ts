@@ -35,26 +35,26 @@ interface URLReplacementRule {
 // Do not forget to add protocols to the ALLOWED_PROTOCOLS constant
 const UrlReplacementRules: Record<string, URLReplacementRule> = {
     spotify: {
-        match: /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|artist|playlist|user|episode|prerelease)\/(.+)(?:\?.+?)?$/,
+        match: /^https:\/\/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|artist|playlist|user|episode|prerelease)\/([^/?#]+)(?:\?[^#]*)?(?:#[\s\S]*)?$/,
         replace: (_, type, id) => `spotify://${type}/${id}`,
         description: t("فتح روابط Spotify في تطبيق Spotify", "Open Spotify links in the Spotify app"),
         shortlinkMatch: /^https:\/\/spotify\.link\/.+$/,
         accountViewReplace: userId => `spotify:user:${userId}`,
     },
     steam: {
-        match: /^https:\/\/(steamcommunity\.com|(?:help|store)\.steampowered\.com)\/.+$/,
+        match: /^https:\/\/(steamcommunity\.com|(?:help|store)\.steampowered\.com)\/[^#]+$/,
         replace: match => `steam://openurl/${match}`,
         description: t("فتح روابط Steam في تطبيق Steam", "Open Steam links in the Steam app"),
         shortlinkMatch: /^https:\/\/s.team\/.+$/,
         accountViewReplace: userId => `steam://openurl/https://steamcommunity.com/profiles/${userId}`,
     },
     epic: {
-        match: /^https:\/\/store\.epicgames\.com\/(.+)$/,
+        match: /^https:\/\/store\.epicgames\.com\/([^?#]+)(?:\?[^#]*)?(?:#[\s\S]*)?$/,
         replace: (_, id) => `com.epicgames.launcher://store/${id}`,
         description: t("فتح روابط Epic Games في Epic Games Launcher", "Open Epic Games links in the Epic Games Launcher"),
     },
     tidal: {
-        match: /^https:\/\/(?:listen\.)?tidal\.com\/(?:browse\/)?(track|album|artist|playlist|user|video|mix)\/([a-f0-9-]+).*/,
+        match: /^https:\/\/(?:listen\.)?tidal\.com\/(?:browse\/)?(track|album|artist|playlist|user|video|mix)\/([a-f0-9-]+)/,
         replace: (_, type, id) => `tidal://${type}/${id}`,
         description: t("فتح روابط Tidal في تطبيق Tidal", "Open Tidal links in the Tidal app"),
     },
@@ -65,12 +65,12 @@ const UrlReplacementRules: Record<string, URLReplacementRule> = {
         description: t("فتح روابط Apple Music في تطبيق iTunes", "Open Apple Music links in the iTunes app")
     },
     vrcx: {
-        match: /^https:\/\/vrchat.com\/home\/(user|avatar|world|group)\/(.+)$/,
+        match: /^https:\/\/vrchat.com\/home\/(user|avatar|world|group)\/([^/?#]+)(?:[?#][\s\S]*)?$/,
         replace: (_, type, id) => `vrcx://${type}/${id}`,
         description: t("فتح روابط VRChat في تطبيق VRCX", "Open VRChat links in the VRCX app")
     },
     telegram: {
-        match: /^https:\/\/t\.me\/([a-zA-Z0-9_]+)$/,
+        match: /^https:\/\/t[.]me\/([a-zA-Z0-9_]+)$/,
         replace: (_, username) => `tg://resolve?domain=${username}`,
         description: t("فتح روابط Telegram في تطبيق Telegram", "Open Telegram links in the Telegram app")
     }

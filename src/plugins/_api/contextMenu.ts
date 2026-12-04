@@ -70,7 +70,7 @@ export default definePlugin({
 
                 // Demangle Discord's Menu Item module
                 {
-                    match: /(?<=(\(\i\.type===(\i\.\i)\).{0,50}?navigable:.+Menu API).+?)}$/s,
+                    match: /(?<=(\(\i\.type===(\i\.\i)\).{0,50}?navigable:.+?Menu API).+?)}$/s,
                     replace: (_, m) => {
                         const registerCalls = [] as string[];
 

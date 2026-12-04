@@ -31,7 +31,7 @@ export default definePlugin({
         {
             find: '?"PRESS_WATCH_ON_CRUNCHYROLL_BUTTON"',
             replacement: {
-                match: /(?=onClick)(?=.*index:(\i))/,
+                match: /(?=onClick)(?=.*?index:(\i))/,
                 replace: "onContextMenu: $self.makeContextMenu(arguments[0], $1),"
             }
         }
