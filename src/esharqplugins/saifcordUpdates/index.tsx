@@ -22,6 +22,7 @@ interface AnnouncementResponse {
 }
 
 const FEED_URL = "https://raw.githubusercontent.com/xxm-cmyk/SaifCord/main/saifcord-updates.json";
+const TAB_SELECTOR = 'a[data-list-item-id$="___saifcord-updates"]';
 
 function isAnnouncement(value: unknown): value is Announcement {
     if (typeof value !== "object" || value === null) return false;
@@ -285,9 +286,10 @@ export default definePlugin({
 
         const tab = document.querySelector<HTMLAnchorElement>(TAB_SELECTOR);
         if (tab) {
-            mountedRoots.get(tab)?.unmount();
-            mountedRoots.delete(tab);
-            tab.remove();
+            const item = getTabItem(tab);
+            mountedRoots.get(item)?.unmount();
+            mountedRoots.delete(item);
+            item.remove();
         }
 
         for (const [element, root] of mountedRoots) {
