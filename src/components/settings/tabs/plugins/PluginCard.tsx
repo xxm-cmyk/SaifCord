@@ -35,7 +35,7 @@ interface PluginCardProps extends React.HTMLProps<HTMLDivElement> {
 export const FORK_EXCLUSIVE_PLUGINS = new Set([
     "ArabicAutoUpdater",
     // 🔴 محرّك التعريب من SaifCord، لكنه يسكن `src/plugins/_core/` **بالضرورة**:
-    // يجب أن يُستورَد قبل تطبيق أي رقعة، فمكانه النواة لا `esharqplugins`.
+    // يجب أن يُستورَد قبل تطبيق أي رقعة، فمكانه النواة لا `saifcordplugins`.
     // ولذلك رآه المكوّن إضافةً من فينكورد فعلّق عليها شارتها — شارة خاطئة
     // على أخصّ ما بنيناه. والانتماء يُعلَن هنا حين لا يدلّ عليه المسار.
     "EsharqArabicLocale",
@@ -56,10 +56,10 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const isVencordPlugin = folderName.startsWith("src/plugins/");
     const isUserPlugin = folderName.startsWith("src/userplugins/");
     // إضافات SaifCord نفسها: تحمل الشارة كإضافات الفرع، ولا تُحسب «شخصية».
-    const isEsharqPlugin = folderName.startsWith("src/esharqplugins/");
+    const isSaifCordPlugin = folderName.startsWith("src/saifcordplugins/");
     const isModifiedPlugin = plugin.isModified ?? false;
     const isForkExclusive = FORK_EXCLUSIVE_PLUGINS.has(plugin.name);
-    const isForkBranded = isForkExclusive || isUserPlugin || isEsharqPlugin;
+    const isForkBranded = isForkExclusive || isUserPlugin || isSaifCordPlugin;
 
     const isEnabled = () => isPluginEnabled(plugin.name);
 

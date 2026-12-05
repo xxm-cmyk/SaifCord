@@ -37,11 +37,11 @@
             ],
             "@plugins/*": [
                 "./src/plugins/*",
-                "./src/esharqplugins/*",
+                "./src/saifcordplugins/*",
                 "./src/userplugins/*"
             ],
-            "@esharqplugins/*": [
-                "./src/esharqplugins/*"
+            "@saifcordplugins/*": [
+                "./src/saifcordplugins/*"
             ],
             "@userplugins/*": [
                 "./src/userplugins/*"

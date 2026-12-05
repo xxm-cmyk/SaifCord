@@ -4,7 +4,7 @@
 
 ضع فيه إضافتك (مجلد فيه `index.ts` أو `index.tsx`، أو ملف `.ts`/`.tsx` واحد)
 ثم ابنِ إشراق، فتظهر في الإعدادات ضمن **«الإضافات الشخصية»** وحدها — لا مختلطة
-بإضافات إشراق التي تسكن `src/esharqplugins/`.
+بإضافات إشراق التي تسكن `src/saifcordplugins/`.
 
 هذا الفصل مقصود: العدّاد الذي يقول «الإضافات الشخصية» يجب أن يعني ما أضفتَه
 أنت، لا ما جاء مع المُعدِّل.
@@ -16,7 +16,7 @@ This folder is **yours**, and starts empty on purpose.
 Drop your plugin here (a directory containing `index.ts`/`index.tsx`, or a
 single `.ts`/`.tsx` file) and build Esharq. It will appear in settings under
 **User Plugins** on its own — not mixed in with Esharq's own plugins, which
-live in `src/esharqplugins/`.
+live in `src/saifcordplugins/`.
 
 The separation is deliberate: a counter labelled "user plugins" should mean
 what *you* added, not what shipped with the mod.

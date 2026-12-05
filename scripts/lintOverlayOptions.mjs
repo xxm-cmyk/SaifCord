@@ -22,7 +22,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const OVERLAY_DIR = join("src", "i18n", "plugins");
-const PLUGIN_ROOTS = ["src/plugins", "src/equicordplugins", "src/esharqplugins", "src/userplugins"];
+const PLUGIN_ROOTS = ["src/plugins", "src/equicordplugins", "src/saifcordplugins", "src/userplugins"];
 
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

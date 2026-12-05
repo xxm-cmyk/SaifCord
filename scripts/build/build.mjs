@@ -80,7 +80,7 @@ const globNativesPlugin = {
         });
 
         build.onLoad({ filter, namespace: "import-natives" }, async () => {
-            const pluginDirs = ["plugins", "equicordplugins", "esharqplugins", "userplugins"];
+            const pluginDirs = ["plugins", "equicordplugins", "saifcordplugins", "userplugins"];
             let code = "";
             let natives = "\n";
             let i = 0;

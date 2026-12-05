@@ -30,7 +30,7 @@ import { astToSource, sourceToAst, structureOf, validateTranslation } from "./in
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const PLUGIN = join(ROOT, "src", "esharqplugins", "DiscordArabicizer");
+const PLUGIN = join(ROOT, "src", "saifcordplugins", "DiscordArabicizer");
 const CORPUS = join(PLUGIN, "coverage", "discord-icu.json");
 const SNAPSHOT = join(PLUGIN, "coverage", "discord-keys.json");
 

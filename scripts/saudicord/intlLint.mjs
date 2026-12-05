@@ -32,7 +32,7 @@ import { readDictionaryBatches, readKeepEnglish } from "./intlDictionary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const PLUGIN = join(ROOT, "src", "esharqplugins", "DiscordArabicizer");
+const PLUGIN = join(ROOT, "src", "saifcordplugins", "DiscordArabicizer");
 const SNAPSHOT = join(PLUGIN, "coverage", "discord-keys.json");
 
 if (!existsSync(SNAPSHOT)) {

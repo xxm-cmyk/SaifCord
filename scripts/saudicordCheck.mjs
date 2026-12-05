@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-// saifcordCheck — quality gate for the SaifCord layer (src/esharqplugins + i18n overlays).
+// saifcordCheck — quality gate for the SaifCord layer (src/saifcordplugins + i18n overlays).
 //
 // 1. Arabic dictionary validation (HARD FAIL). The dictionary is no longer read
 //    at runtime — buildArabicTable.mjs parses it line by line to compile the
@@ -28,8 +28,8 @@ import { readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/(\w:)/, "$1");
-const DICT = join(ROOT, "src/esharqplugins/DiscordArabicizer/translations.ts");
-const ESHARQPLUGINS = join(ROOT, "src/esharqplugins");
+const DICT = join(ROOT, "src/saifcordplugins/DiscordArabicizer/translations.ts");
+const SAIFCORDPLUGINS = join(ROOT, "src/saifcordplugins");
 const OVERLAYS = join(ROOT, "src/i18n/plugins");
 
 let errors = 0;
@@ -102,9 +102,9 @@ const readAll = dir => {
 };
 
 let covered = 0, uncovered = [];
-for (const dir of readdirSync(ESHARQPLUGINS)) {
+for (const dir of readdirSync(SAIFCORDPLUGINS)) {
     if (dir.startsWith("_") || dir.startsWith(".")) continue;
-    const p = join(ESHARQPLUGINS, dir);
+    const p = join(SAIFCORDPLUGINS, dir);
     if (!statSync(p).isDirectory()) continue;
 
     const code = readAll(p);
@@ -117,7 +117,7 @@ for (const dir of readdirSync(ESHARQPLUGINS)) {
     else uncovered.push(dir);
 }
 console.log(`  ${covered} plugins localized (overlay or inline t)`);
-for (const dir of uncovered) warn(`src/esharqplugins/${dir} has no i18n overlay and no inline t() — Arabic users see English only`);
+for (const dir of uncovered) warn(`src/saifcordplugins/${dir} has no i18n overlay and no inline t() — Arabic users see English only`);
 
 // ── 3. plugin directories contain only plugins (HARD FAIL) ───────────────────
 //
@@ -132,7 +132,7 @@ console.log("── plugin directories ──");
 const PLUGIN_DIRS = [
     "src/plugins/_api", "src/plugins/_core", "src/plugins",
     "src/equicordplugins/_api", "src/equicordplugins/_core", "src/equicordplugins",
-    "src/esharqplugins", "src/userplugins"
+    "src/saifcordplugins", "src/userplugins"
 ];
 let strays = 0;
 for (const rel of PLUGIN_DIRS) {

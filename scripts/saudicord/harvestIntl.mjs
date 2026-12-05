@@ -36,7 +36,7 @@ import { readDictionary } from "./intlDictionary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const SNAPSHOT_DIR = join(ROOT, "src", "esharqplugins", "DiscordArabicizer", "coverage");
+const SNAPSHOT_DIR = join(ROOT, "src", "saifcordplugins", "DiscordArabicizer", "coverage");
 const SNAPSHOT = join(SNAPSHOT_DIR, "discord-keys.json");
 const MISSING = join(SNAPSHOT_DIR, "untranslated.json");
 const CORPUS = join(SNAPSHOT_DIR, "discord-icu.json");
@@ -88,7 +88,7 @@ for (const [key, value] of Object.entries(harvest.messages)) {
 // `translations.ts` وحده فتُسقط دفعات `dictionary/*.json` كلّها — فأعلن
 // التقرير تغطيةً أقلّ من الحقيقة بآلاف المفاتيح، ولا شيء يكشف ذلك إلّا
 // مقارنة رقمه برقم الطابور.
-const dictionary = readDictionary(join(ROOT, "src", "esharqplugins", "DiscordArabicizer"));
+const dictionary = readDictionary(join(ROOT, "src", "saifcordplugins", "DiscordArabicizer"));
 const keys = Object.keys(messages);
 
 const translated = [];

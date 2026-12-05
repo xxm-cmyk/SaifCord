@@ -35,7 +35,7 @@ import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
-const OUT_DIR = join(ROOT, "src", "esharqplugins", "DiscordArabicizer", "dictionary");
+const OUT_DIR = join(ROOT, "src", "saifcordplugins", "DiscordArabicizer", "dictionary");
 
 const [batchPath, valuesPath, name] = process.argv.slice(2);
 

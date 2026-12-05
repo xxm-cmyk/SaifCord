@@ -27,7 +27,7 @@ const ROOTS = [
     "src/equicordplugins",
     "src/equicordplugins/_api",
     "src/equicordplugins/_core",
-    "src/esharqplugins"
+    "src/saifcordplugins"
 ];
 
 interface AuditedPlugin {

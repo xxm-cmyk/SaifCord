@@ -232,7 +232,7 @@ export default function PluginSettings() {
                 // in PluginCard (isForkBranded = fork-exclusive OR userplugin).
                 if (!FORK_EXCLUSIVE_PLUGINS.has(plugin.name)
                     && !PluginMeta[plugin.name].folderName.startsWith("src/userplugins/")
-                    && !PluginMeta[plugin.name].folderName.startsWith("src/esharqplugins/")) return false;
+                    && !PluginMeta[plugin.name].folderName.startsWith("src/saifcordplugins/")) return false;
                 break;
             case SearchStatus.VENCORD:
                 if (!PluginMeta[plugin.name].folderName.startsWith("src/plugins/")) return false;
@@ -455,7 +455,7 @@ export default function PluginSettings() {
 
         // إضافات SaifCord: تُعرف بمجلدها لا باسمها — نفس مصدر شارة الفرع.
         const totalSaifCordPlugins = totalPlugins.filter(p =>
-            PluginMeta[p].folderName?.startsWith("src/esharqplugins/") && !Plugins[p].hidden).length;
+            PluginMeta[p].folderName?.startsWith("src/saifcordplugins/") && !Plugins[p].hidden).length;
 
         const totalStockPlugins = totalPlugins.filter(p => !PluginMeta[p].userPlugin && !Plugins[p].hidden).length;
         const totalUserPlugins = totalPlugins.filter(p => PluginMeta[p].userPlugin).length;

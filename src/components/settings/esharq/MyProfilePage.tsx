@@ -14,11 +14,11 @@ import { Switch } from "@components/Switch";
 import {
     getIdentity, isFakeProfileOn, isIdentityLoaded, isValidCreatedAt, type LocalIdentity,
     onIdentityChange, setFakeProfile, setIdentityField
-} from "@esharqplugins/myBadges/localIdentity";
+} from "@saifcordplugins/myBadges/localIdentity";
 import {
     clearOfficial, isOfficialLoaded, isOfficialOn, OFFICIAL_BADGES, OFFICIAL_GROUPS,
     type OfficialGroup, onOfficialChange, selectedOfficialBadges, toggleOfficial
-} from "@esharqplugins/myBadges/officialBadges";
+} from "@saifcordplugins/myBadges/officialBadges";
 import { esharqBadgeImage, getEsharqEntitlements, getSelfServeBadges } from "@plugins/_api/badges";
 import {
     type BadgeKind, fetchRemote, hasLink, isHiddenLocally, onLinkChange,

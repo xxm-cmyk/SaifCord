@@ -33,9 +33,9 @@ for (const name of ["token", "apiKey", "api_key", "groqApiKey", "webhookUrl", "p
 /*
  * 🔴 كلّ اسمٍ هنا **مأخوذ من المستودع** لا مُختلَق. `ezHostKey` و`pixelVaultKey`
  * و`s3AccessKeyId` في `equicordplugins/fileUpload/settings.tsx`، و`catboxUserHash`
- * و`customHeadersJson` في `esharqplugins/BigFileUploadEnhanced`، و`kagiSession`
+ * و`customHeadersJson` في `saifcordplugins/BigFileUploadEnhanced`، و`kagiSession`
  * في `plugins/translate/settings.tsx`، و`steamKey`/`hypixelKey` في
- * `esharqplugins/crossPlatform.desktop/store.ts`. كلّها كانت تخرج سليمة قبل
+ * `saifcordplugins/crossPlatform.desktop/store.ts`. كلّها كانت تخرج سليمة قبل
  * توسيع المِحكّ إلى **نهاية الاسم**.
  */
 console.log("── أصنافٌ كانت تُفلت: نهاية الاسم ──");

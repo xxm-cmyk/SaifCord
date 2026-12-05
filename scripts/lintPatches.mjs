@@ -9,9 +9,9 @@ const VERBOSE = process.env.LINT_PATCHES_VERBOSE === "1" || process.argv.include
 
 const tracked = execFileSync("git", ["ls-files", "src"], { cwd: ROOT, encoding: "utf8" })
     .split("\n")
-    // 🔴 كان يستثني `src/esharqplugins` — أي أنّ رقع إشراق الـ29 لم تُفحص قطّ،
+    // 🔴 كان يستثني `src/saifcordplugins` — أي أنّ رقع إشراق الـ29 لم تُفحص قطّ،
     // وهي وحدها التي لا مصدر إصلاحٍ لها أعلى المنبع.
-    .filter(p => /^src\/(plugins|equicordplugins|esharqplugins)\/.*\.(ts|tsx)$/.test(p))
+    .filter(p => /^src\/(plugins|equicordplugins|saifcordplugins)\/.*\.(ts|tsx)$/.test(p))
     .map(p => p.replace(/\//g, sep));
 
 /**
@@ -27,8 +27,8 @@ const tracked = execFileSync("git", ["ls-files", "src"], { cwd: ROOT, encoding: 
  */
 const KNOWN_MINIFIED = new Set([
     // لنا. `\i\._\.dispatch` و`d\.set` — لا مصدر إصلاحٍ أعلى المنبع (الإضافة إشراقية).
-    "src/esharqplugins/fakeDeafen/index.tsx::_\\.d",
-    "src/esharqplugins/fakeDeafen/index.tsx::d\\.s",
+    "src/saifcordplugins/fakeDeafen/index.tsx::_\\.d",
+    "src/saifcordplugins/fakeDeafen/index.tsx::d\\.s",
     // موروثة من Vencord، تُصلَح أعلى المنبع لا هنا.
     "src/plugins/openInApp/index.ts::t\\.m"
 ]);
