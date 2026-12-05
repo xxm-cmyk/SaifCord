@@ -172,18 +172,36 @@ function cleanupRemovedTabs(): void {
 }
 
 function replaceTabText(tab: HTMLAnchorElement, label: string): void {
+    // Discord's navigation markup can change between builds. Do not depend on
+    // the cloned template containing a visible text node: create our own label.
     const walker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT);
-    const textNodes: Text[] = [];
-
     while (walker.nextNode()) {
         const node = walker.currentNode as Text;
-        if (node.nodeValue?.trim()) textNodes.push(node);
+        if (node.nodeValue?.trim()) node.nodeValue = "";
     }
 
-    if (textNodes.length > 0) {
-        textNodes[0].nodeValue = label;
-        for (const node of textNodes.slice(1)) node.nodeValue = "";
+    let labelElement = tab.querySelector<HTMLElement>("[data-saifcord-updates-label]");
+    if (!labelElement) {
+        labelElement = document.createElement("span");
+        labelElement.dataset.saifcordUpdatesLabel = "true";
+        labelElement.style.cssText = [
+            "display: block",
+            "visibility: visible",
+            "opacity: 1",
+            "height: auto",
+            "max-height: none",
+            "overflow: visible",
+            "color: var(--interactive-text-default, var(--text-normal))",
+            "font-size: 12px",
+            "font-weight: 500",
+            "line-height: 16px",
+            "text-align: center",
+            "white-space: nowrap"
+        ].join(";");
+        tab.appendChild(labelElement);
     }
+
+    labelElement.textContent = label;
 }
 
 function createUpdatesTab(templateAnchor: HTMLAnchorElement): HTMLElement {
