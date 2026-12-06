@@ -1,0 +1,78 @@
+dist
+node_modules
+.claude
+installer/*.exe
+installer/*.ico
+# الملف المُولَّد تلقائياً من القالب أثناء البناء — لا يُتتبَّع
+installer/EquicordArabic-Installer.ps1
+.VSCodeCounter
+.vars
+.secrets
+.input
+
+# MCP server config — may contain tokens or sensitive tool config
+.mcp.json
+
+# Environment & secrets — never commit these
+.env
+.env.*
+.env.local
+.env.production
+.env.development
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+*.secret
+
+*.exe
+vencord_installer
+equicord_installer
+
+.idea
+.DS_Store
+
+yarn.lock
+bun.lock
+package-lock.json
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+*.tsbuildinfo
+
+.modules/
+# src/userplugins is included intentionally for Esharq
+
+ExtensionCache/
+/settings
+
+# vencord companion module cache
+.modules
+
+# wakatime related stuff
+.wakatime-project
+
+*.tmp
+_claude_memory/
+.work/
+
+# أداة كشف المنشأ — خاصة، لا تُرفَع
+scripts/esharq/.provenance-scan.mjs
+
+# مخرجات التغطية القابلة لإعادة التوليد. تُلتزَم منها اثنتان فقط لأنهما
+# **مرجعان لا مخرجان**: `discord-keys.json` (مرجع المحرس — بدونه لا يعرف أحد
+# ما الذي أضافه ديسكورد) و`discord-icu.json` (أشجار ICU الحقيقية التي يبرهن
+# عليها `testIntlAst` بلا عميل حيّ).
+#
+# 🔴 المسار كان `src/userplugins/…` وبقي كذلك بعد نقل الإضافات إلى
+# `src/esharqplugins/`، فصارت القاعدة لا تطابق شيئاً وظلّ الطابور (1.4MB
+# يُعاد توليده كل حصاد) مُتتبَّعاً يُلوّث كل فرق. مرجعٌ معلّق بعد نقلٍ لا
+# يُخطئ ولا يشتكي — يكفّ عن العمل بصمت.
+src/esharqplugins/DiscordArabicizer/coverage/untranslated.json
+src/esharqplugins/DiscordArabicizer/coverage/placeholder-mismatch.json

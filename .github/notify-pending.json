@@ -1,0 +1,6 @@
+{
+    "type": "fix",
+    "scope": "datastore",
+    "ar": "إضافةٌ تنتظر بياناتها إلى الأبد لم تعد ممكنة. كان تخزين إشراق يستقرّ عند النجاح وحده: فإن تعثّرت قراءةٌ من قاعدة البيانات، بقي الطلب معلّقاً بلا خطأ ولا مهلة، وتجمّد كل ما بعده في تلك الإضافة. وكانت كتابةٌ فاشلة تُبلَّغ بقيمةٍ فارغة، فمن يعرض سببها يرى انهياراً بدل السبب. الآن يصل العطل باسمه ومعناه.",
+    "en": "A plugin waiting forever for its data is no longer possible. Esharq's storage settled only on success: if a database read failed, the request stayed pending with no error and no timeout, and everything after it in that plugin froze. A failed write reported an empty value, so anything showing its reason crashed instead. Failures now arrive with a name and a reason."
+}

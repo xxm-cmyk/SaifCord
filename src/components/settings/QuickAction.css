@@ -1,0 +1,65 @@
+.vc-settings-quickActions-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5em;
+    padding: 0.5em;
+    margin-bottom: 1em;
+}
+
+@media (width <=1040px) {
+    .vc-settings-quickActions-card {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.vc-settings-quickActions-pill {
+    all: unset;
+    background: var(--control-secondary-background-default);
+    color: var(--control-secondary-text-default, var(--text-default));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    padding: 8px 12px 8px 8px;
+    border-radius: 8px;
+    transition: 0.1s ease-out;
+    box-sizing: border-box;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.vc-settings-quickActions-pill:hover {
+    background: var(--control-secondary-background-hover);
+    transform: translateY(-1px);
+    box-shadow: var(--elevation-high);
+}
+
+.vc-settings-quickActions-pill:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+}
+
+.vc-settings-quickActions-img {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+/* أزرار الإجراءات السريعة على سطح بطاقة إشراق مباشرةً — بلا بطاقة ثانية
+   تحتها، فـ`QuickActionCard` يحمل خلفيته وحشوته ويرسم إطاراً داخل إطار.
+
+   🔴 القاعدة هنا لا في CSS صفحةٍ بعينها: كانت في `VencordTab.css` فصارت
+   صفحة القوالب تعتمد على ملفٍّ لا تستورده — يعمل اليوم لأن البناء يدمج
+   الأنماط في ملفّ واحد، ويسقط صامتاً يوم يُقسَّم. ومكانها الصحيح بجانب
+   `QuickAction` نفسه، فأينما شُحن الزرّ شُحنت شبكته. */
+.esharq-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5em;
+}
+
+@media (width <= 1040px) {
+    .esharq-quick-actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

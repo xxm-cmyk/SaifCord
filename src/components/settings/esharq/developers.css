@@ -1,0 +1,174 @@
+.saifcord-devs {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: var(--text-default, #dbdee1);
+}
+
+.saifcord-devs-card,
+.saifcord-devs-credits {
+    border: 1px solid var(--border-subtle, var(--background-modifier-accent));
+    border-radius: 12px;
+    background: var(--background-secondary, #2b2d31);
+    padding: 20px;
+}
+
+.saifcord-devs-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.saifcord-devs-avatar-wrap {
+    flex: 0 0 auto;
+    width: 76px;
+    height: 76px;
+}
+
+.saifcord-devs-avatar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--background-tertiary, #1e1f22);
+}
+
+.saifcord-devs-avatar-placeholder {
+    border: 1px solid var(--background-modifier-accent);
+}
+
+.saifcord-devs-identity {
+    min-width: 0;
+}
+
+.saifcord-devs-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 19px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.saifcord-devs-name svg {
+    flex: 0 0 auto;
+    color: var(--text-brand, #5865f2);
+}
+
+.saifcord-devs-username {
+    margin-top: 3px;
+    color: var(--header-secondary, #b5bac1);
+    font-size: 13px;
+}
+
+.saifcord-devs-role {
+    margin-top: 8px;
+    color: var(--text-muted, #949ba4);
+    font-size: 12px;
+}
+
+.saifcord-devs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.saifcord-devs-actions button {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--background-tertiary, #1e1f22);
+    color: var(--text-default, #dbdee1);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.saifcord-devs-actions button.primary {
+    background: var(--brand-experiment, #5865f2);
+    color: white;
+}
+
+.saifcord-devs-actions button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.saifcord-devs-credits-heading h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.saifcord-devs-credits-heading p {
+    margin: 6px 0 16px;
+    color: var(--header-secondary, #b5bac1);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.saifcord-devs-credit-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--background-modifier-accent);
+}
+
+.saifcord-devs-credit-row div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.saifcord-devs-credit-row strong {
+    font-size: 13px;
+}
+
+.saifcord-devs-credit-row span,
+.saifcord-devs-credit-row small {
+    color: var(--header-secondary, #b5bac1);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.saifcord-devs-credit-row small {
+    text-align: end;
+    overflow-wrap: anywhere;
+}
+
+.saifcord-devs-legal {
+    margin: 14px 0 0;
+    color: var(--text-muted, #949ba4);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+@media (width <= 520px) {
+    .saifcord-devs-card,
+    .saifcord-devs-credits {
+        padding: 15px;
+    }
+
+    .saifcord-devs-avatar-wrap {
+        width: 60px;
+        height: 60px;
+    }
+
+    .saifcord-devs-credit-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .saifcord-devs-credit-row small {
+        text-align: start;
+    }
+}
