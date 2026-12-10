@@ -1,6 +1,7 @@
 name: SaifCord Release
 
-# Prevent parallel commits from uploading duplicate assets to the same version tag.
+# Publishing is manual: run this workflow on main after bumping package.json.
+# Prevent parallel runs from uploading duplicate assets to the same version tag.
 concurrency:
     group: saifcord-release-${{ github.ref }}
     cancel-in-progress: false
@@ -85,7 +86,7 @@ jobs:
                   find release -size 0 -delete
                   rm -f release/package.json release/*.map
             - name: Publish versioned SaifCord release
-              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.SAIFCORD_RELEASE_ENABLED == 'true' && vars.ACT != 'true' }}
+              if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'xxm-cmyk/SaifCord' && vars.ACT != 'true' }}
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
@@ -133,7 +134,7 @@ jobs:
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
                   Rename-Item installer/output/SaifCord.Setup.exe SaifCord-Setup.exe
             - name: Upload SaifCord Setup
-              if: ${{ github.repository == 'xxm-cmyk/SaifCord' && vars.SAIFCORD_RELEASE_ENABLED == 'true' && vars.ACT != 'true' }}
+              if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'xxm-cmyk/SaifCord' && vars.ACT != 'true' }}
               env:
                   GH_TOKEN: ${{ github.token }}
               shell: pwsh
