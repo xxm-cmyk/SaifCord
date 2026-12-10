@@ -4,7 +4,6 @@
  */
 
 import { BadgePosition, ProfileBadge } from "@api/Badges";
-import { EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { GuildMemberStore } from "@webpack/common";
 
@@ -23,7 +22,7 @@ const memberBadge: ProfileBadge = {
 export default definePlugin({
     name: "SaifCordMemberBadge",
     description: "Displays the SaifCord community member badge on profiles of users who belong to the SaifCord Discord server.",
-    authors: [EquicordDevs.LOSTSTR],
+    authors: [{ name: "SaifCord Team", id: 0n }],
     enabledByDefault: true,
     dependencies: ["BadgeAPI"],
     userProfileBadges: [memberBadge]
