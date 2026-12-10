@@ -33,9 +33,9 @@ import { traceFunction } from "@debug/Tracer";
 import { Logger } from "@utils/Logger";
 import { onlyOnce } from "@utils/onlyOnce";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
+import { SAIFCORD_GUILD_ID } from "@utils/saifcordConstants";
 import { DefinedSettings, Patch, Plugin, PluginDef, PluginSettingDef, ReporterTestable, StartAt } from "@utils/types";
 import { FluxEvents } from "@vencord/discord-types";
-import { SAIFCORD_GUILD_ID } from "@utils/saifcordConstants";
 import { FluxDispatcher, GuildStore } from "@webpack/common";
 import { patches } from "@webpack/patcher";
 
