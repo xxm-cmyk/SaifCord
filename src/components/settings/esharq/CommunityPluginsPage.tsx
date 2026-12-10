@@ -9,12 +9,12 @@ import "./communityPlugins.css";
 import { checkCompatibility, getLoaded } from "@api/CommunityPlugins";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { Switch } from "@components/Switch";
+import { openSaifCordInvite, useSaifCordMembership } from "@utils/saifcordMembership";
 import { t } from "@utils/esharqI18n";
 import { Alerts, React, useEffect, useState } from "@webpack/common";
 
 import { Card, NoticeStrip, StatRow } from "./Card";
 import { ACCENT, SURFACE, UNIT } from "./tokens";
-import { openSaifCordInvite, useSaifCordMembership } from "@utils/saifcordMembership";
 
 interface Finding {
     severity: "error" | "warning";
