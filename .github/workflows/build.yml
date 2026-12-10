@@ -60,10 +60,11 @@ jobs:
               shell: bash
               run: |
                   if [ -z "$SAIFCORD_SF_PRIVATE_KEY" ]; then
-                    echo "::warning::SAIFCORD_SF_PRIVATE_KEY is not configured; skipping the .sf asset."
-                    exit 0
+                    echo "::error::SAIFCORD_SF_PRIVATE_KEY is required to publish the signed .sf update package."
+                    exit 1
                   fi
                   pnpm packageSf
+                  test -s dist/saifcord.sf
             - name: Generate plugin lists
               run: |
                   pnpm generatePluginJson dist/plugins.json
@@ -74,17 +75,11 @@ jobs:
               run: |
                   cd dist
                   mkdir -p release
-                  cp browser/browser.* release 2>/dev/null || true
-                  cp SaifCord.user.{js,js.LEGAL.txt} release 2>/dev/null || true
-                  cp *.{json,zip,asar,sf} release 2>/dev/null || true
-                  cp desktop/* release 2>/dev/null || true
-                  for file in equibop/*; do
-                    [ -e "$file" ] || continue
-                    filename=$(basename "$file")
-                    cp "$file" "release/equibop${filename^}"
-                  done
-                  find release -size 0 -delete
-                  rm -f release/package.json release/*.map
+                  test -s extension-chrome.zip
+                  test -s saifcord.sf
+                  cp extension-chrome.zip release/SaifCord-Chrome.zip
+                  cp saifcord.sf release/SaifCord.sf
+                  test "$(find release -maxdepth 1 -type f | wc -l)" -eq 2
             - name: Publish versioned SaifCord release
               if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'xxm-cmyk/SaifCord' && vars.ACT != 'true' }}
               env:
