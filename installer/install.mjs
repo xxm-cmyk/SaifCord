@@ -139,9 +139,30 @@ if (uninstall) {
     if (!isOurs()) fail("التثبيت الحالي ليس SaifCord؛ لم يتم تغيير أي ملف.");
     const restoreFrom = existsSync(SAUDI_BACKUP) ? SAUDI_BACKUP : LEGACY_BACKUP;
     if (!existsSync(restoreFrom)) fail("النسخة الأصلية مفقودة؛ أوقفت الإزالة لحماية Discord.");
+    const rollbackPath = join(RESOURCES, `app.saifcord.uninstall.${process.pid}.tmp`);
     guarded(() => {
-        rmSync(APP, { recursive: true, force: true });
-        renameSync(restoreFrom, APP);
+        if (existsSync(rollbackPath))
+            rmSync(rollbackPath, { recursive: true, force: true });
+
+        // Move the current bridge aside first. If restoring the original fails,
+        // put the bridge back so the user is never left with a missing app.asar.
+        renameSync(APP, rollbackPath);
+        try {
+            renameSync(restoreFrom, APP);
+        } catch (error) {
+            if (!existsSync(APP) && existsSync(rollbackPath)) {
+                try {
+                    renameSync(rollbackPath, APP);
+                } catch (restoreError) {
+                    throw new Error(
+                        `Discord restore failed. The previous app.asar is preserved at ${rollbackPath}: ${restoreError.message}`,
+                        { cause: error }
+                    );
+                }
+            }
+            throw error;
+        }
+        try { rmSync(rollbackPath, { recursive: true, force: true }); } catch {}
     });
     if (existsSync(PAYLOAD)) rmSync(PAYLOAD, { force: true });
     console.log("تمت إزالة SaifCord واستعادة Discord. النسخ الاحتياطية للعملاء السابقين محفوظة داخل " + PAYLOAD_DIR);
@@ -179,9 +200,40 @@ const packageJson = JSON.stringify({
 }, null, 2);
 const bridge = packAsar({ "package.json": packageJson, "index.js": indexJs });
 guarded(() => {
-    const temp = join(RESOURCES, "app.saudicord.tmp");
+    const temp = join(RESOURCES, `app.saifcord.${process.pid}.tmp`);
+    const previous = join(RESOURCES, `app.saifcord.previous.${process.pid}.tmp`);
+
+    if (existsSync(temp)) rmSync(temp, { recursive: true, force: true });
+    if (existsSync(previous))
+        fail("وجد المثبّت ملف استعادة مؤقتاً من محاولة سابقة. لم يلمس app.asar؛ راجع الملف: " + previous);
+
+    // Stage and validate the archive before replacing the currently working app.
     writeFileSync(temp, bridge);
-    if (existsSync(APP)) rmSync(APP, { recursive: true, force: true });
-    renameSync(temp, APP);
+    const stagedIndex = readAsarFile(temp, "index.js");
+    if (stagedIndex === undefined || stagedIndex.toString("utf8") !== indexJs) {
+        rmSync(temp, { force: true });
+        fail("فشل التحقق من ملف SaifCord المؤقت؛ لم يتم تعديل Discord.");
+    }
+
+    try {
+        if (existsSync(APP)) renameSync(APP, previous);
+        renameSync(temp, APP);
+    } catch (error) {
+        try { if (existsSync(temp)) rmSync(temp, { recursive: true, force: true }); } catch {}
+        if (!existsSync(APP) && existsSync(previous)) {
+            try {
+                renameSync(previous, APP);
+            } catch (restoreError) {
+                throw new Error(
+                    `Installation failed. The previous app.asar is preserved at ${previous}: ${restoreError.message}`,
+                    { cause: error }
+                );
+            }
+        }
+        throw error;
+    }
+
+    // The permanent Discord backup remains separate; this is only the prior bridge.
+    try { if (existsSync(previous)) rmSync(previous, { recursive: true, force: true }); } catch {}
 }, APP);
 console.log("تم تثبيت SaifCord على مسار Discord المحدد: " + RESOURCES + ". أعد تشغيل النسخة المختارة.");
