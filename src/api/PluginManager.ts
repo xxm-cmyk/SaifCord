@@ -230,7 +230,14 @@ export const startAllPlugins = traceFunction("startAllPlugins", function startAl
             const p = Plugins[name];
 
             const startAt = p.startAt ?? StartAt.WebpackReady;
-            if (startAt !== target) continue;
+            // A member-only plugin scheduled for Init may have reached this stage
+            // before Discord's guild store was populated. Retry it at WebpackReady.
+            const delayedMemberPlugin = target === StartAt.WebpackReady
+                && startAt === StartAt.Init
+                && requiresSaifCordMembership(p)
+                && hasSaifCordMembership()
+                && !p.started;
+            if (startAt !== target && !delayedMemberPlugin) continue;
 
             startPlugin(Plugins[name]);
         }
