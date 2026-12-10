@@ -127,6 +127,24 @@ function resolveResources() {
 const RESOURCES = resolveResources();
 const APP = join(RESOURCES, "app.asar");
 const BACKUP = join(RESOURCES, "_app.asar");
+const TRANSACTION_BACKUP = join(RESOURCES, "app.saifcord.rollback.tmp");
+const STAGED_APP = join(RESOURCES, "app.saifcord.staged.tmp");
+
+// Recover an interrupted previous run before inspecting or changing the install.
+if (!existsSync(APP)) {
+    const recovery = existsSync(TRANSACTION_BACKUP)
+        ? TRANSACTION_BACKUP
+        : existsSync(BACKUP) ? BACKUP : undefined;
+    if (recovery) {
+        try { renameSync(recovery, APP); }
+        catch (error) {
+            fail(`تعذّرت استعادة app.asar تلقائياً. الملف الأصلي محفوظ في ${recovery}. ${error.message}`);
+        }
+    }
+}
+if (existsSync(APP) && existsSync(TRANSACTION_BACKUP)) {
+    try { rmSync(TRANSACTION_BACKUP, { recursive: true, force: true }); } catch {}
+}
 
 /** حمولتنا: خارج مجلد ديسكورد فلا يمحوها تحديثه. */
 const PAYLOAD_DIR = join(process.env.APPDATA ?? process.env.HOME ?? ".", "SaifCord");
@@ -297,35 +315,43 @@ function bridgeIsCurrent() {
 // اكتب الجسر في ملف مؤقت وتحقّق من أرشيفه قبل لمس app.asar.
 // إذا فشل الاستبدال بعد نقل الأصل، أعد الأصل فوراً بدلاً من ترك Discord بلا app.asar.
 function installBridgeSafely() {
-    const TEMP = join(RESOURCES, `app.saifcord.${process.pid}.tmp`);
+    let movedAside;
     try {
-        if (existsSync(TEMP)) rmSync(TEMP, { recursive: true, force: true });
-        writeFileSync(TEMP, bridge);
+        if (existsSync(STAGED_APP)) rmSync(STAGED_APP, { recursive: true, force: true });
+        writeFileSync(STAGED_APP, bridge);
 
-        const stagedIndex = readAsarFile(TEMP, "index.js");
+        const stagedIndex = readAsarFile(STAGED_APP, "index.js");
         if (stagedIndex === undefined || stagedIndex.toString("utf8") !== indexJs) {
             throw new Error("تعذّر التحقق من ملف الجسر المؤقت؛ لم يتم استبدال app.asar.");
         }
 
         if (!existsSync(BACKUP)) {
             renameSync(APP, BACKUP);
+            movedAside = BACKUP;
             console.log("  أُعيد تسمية app.asar ← _app.asar");
         } else if (existsSync(APP)) {
-            rmSync(APP, { recursive: true, force: true });
+            renameSync(APP, TRANSACTION_BACKUP);
+            movedAside = TRANSACTION_BACKUP;
         }
 
-        renameSync(TEMP, APP);
+        renameSync(STAGED_APP, APP);
+        if (movedAside === TRANSACTION_BACKUP) {
+            try { rmSync(TRANSACTION_BACKUP, { recursive: true, force: true }); } catch {}
+        }
     } catch (error) {
         try {
-            if (existsSync(TEMP)) rmSync(TEMP, { recursive: true, force: true });
+            if (existsSync(STAGED_APP)) rmSync(STAGED_APP, { recursive: true, force: true });
         } catch {}
 
-        if (!existsSync(APP) && existsSync(BACKUP)) {
+        const recovery = movedAside && existsSync(movedAside)
+            ? movedAside
+            : !existsSync(APP) && existsSync(BACKUP) ? BACKUP : undefined;
+        if (!existsSync(APP) && recovery) {
             try {
-                renameSync(BACKUP, APP);
+                renameSync(recovery, APP);
             } catch (restoreError) {
                 throw new Error(
-                    `فشل تثبيت SaifCord وتعذّرت استعادة Discord تلقائياً. النسخة الأصلية ما زالت محفوظة في: ${BACKUP}. سبب الاستعادة: ${restoreError.message}`,
+                    `فشل تثبيت SaifCord وتعذّرت استعادة app.asar تلقائياً. الملف المحفوظ: ${recovery}. سبب الاستعادة: ${restoreError.message}`,
                     { cause: error }
                 );
             }
