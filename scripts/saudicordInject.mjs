@@ -95,7 +95,8 @@ function latestVersionDir(base) {
 
     for (const version of versions) {
         const resources = join(base, version.name, "resources");
-        if (existsSync(join(resources, "app.asar"))) return resources;
+        if (["app.asar", "_app.asar", "app.saifcord.rollback.tmp"].some(name => existsSync(join(resources, name))))
+            return resources;
     }
     return undefined;
 }
