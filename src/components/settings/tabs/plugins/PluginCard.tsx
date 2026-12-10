@@ -13,8 +13,8 @@ import { classNameFactory } from "@utils/css";
 import { t } from "@utils/esharqI18n";
 import { resolvePluginDescription } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
-import { Plugin } from "@utils/types";
 import { openSaifCordInvite, useSaifCordMembership } from "@utils/saifcordMembership";
+import { Plugin } from "@utils/types";
 import { React, showToast, Toasts } from "@webpack/common";
 
 import { SAUDICORD_LOGO } from "@components/settings/esharqLogo";
