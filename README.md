@@ -45,9 +45,11 @@ pnpm build
 ## الحقوق والمصادر
 
 SaifCord مشروع مشتق؛ يحتفظ بإشعارات الحقوق والتراخيص والإسناد للمشاريع والمساهمين الأصليين. راجع:
-- NOTICE.md لإشعارات الحقوق والإسناد.
-- TRADEMARK.md لسياسة الاسم والعلامة الخاصة بالمشروع الأصلي.
+- NOTICE.md لسلسلة المشروع وإرشادات الإسناد الحالية.
+- TRADEMARK.md لسياسة اسم وهوية SaifCord.
+- UPSTREAM_NOTICE.md وUPSTREAM_TRADEMARK.md لحفظ إشعارات Esharq السابقة حيث تنطبق على الملفات المشتقة.
 - LICENSE لشروط GPL-3.0-or-later.
+- PRIVACY_POLICY.md لمعلومات الخصوصية والاتصالات الخارجية.
 
 المحرك الأساسي مبني على [Equicord](https://github.com/Equicord/Equicord)، المبني بدوره على [Vencord](https://github.com/Vendicated/Vencord).
 
