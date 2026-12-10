@@ -33,6 +33,12 @@ pnpm build
 
 Development and verification commands are listed in package.json. Do not run injection or uninstall commands before reviewing their instructions and understanding the backup and restore behavior.
 
+## Official releases
+
+Ready-to-use builds are published on [GitHub Releases](https://github.com/xxm-cmyk/SaifCord/releases). To publish a new version, update the version in package.json, push the changes to main, then manually run the **SaifCord Release** workflow from the Actions tab on the main branch. The workflow validates and builds the project, creates the vX.Y.Z tag, and uploads release assets including the Windows installer.
+
+If the Releases page is empty, no official release has been published yet. Source files alone are not a ready-to-install build.
+
 ## Credits and licensing
 
 SaifCord is a derivative project. Original copyright notices, licenses, and attribution are retained. See NOTICE.md, TRADEMARK.md, and LICENSE.
