@@ -75,7 +75,7 @@ jobs:
                   cd dist
                   mkdir -p release
                   cp browser/browser.* release 2>/dev/null || true
-                  cp Equicord.user.{js,js.LEGAL.txt} release 2>/dev/null || true
+                  cp SaifCord.user.{js,js.LEGAL.txt} release 2>/dev/null || true
                   cp *.{json,zip,asar,sf} release 2>/dev/null || true
                   cp desktop/* release 2>/dev/null || true
                   for file in equibop/*; do
