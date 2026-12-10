@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { SAIFCORD_GUILD_ID, SAIFCORD_INVITE_URL } from "@utils/saifcordConstants";
 import { GuildStore, useStateFromStores } from "@webpack/common";
 
-export const SAIFCORD_GUILD_ID = "1260838143276355608";
-export const SAIFCORD_INVITE_URL = "https://discord.gg/nxt1";
+export { SAIFCORD_GUILD_ID, SAIFCORD_INVITE_URL };
 
 /** Membership is read from Discord's live guild cache, never from a saved local flag. */
 export function isSaifCordMember(): boolean {
