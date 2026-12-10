@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { showNotification } from "@api/Notifications";
+import * as DataStore from "@api/DataStore";
 import { BackupRestoreIcon } from "@components/Icons";
 import { t } from "@utils/esharqI18n";
 import definePlugin from "@utils/types";
@@ -22,6 +24,7 @@ interface AnnouncementResponse {
 }
 
 const FEED_URL = "https://raw.githubusercontent.com/xxm-cmyk/SaifCord/main/saifcord-updates.json";
+const NOTIFIED_ANNOUNCEMENTS_KEY = "saifcord-notified-announcements";
 const TAB_SELECTOR = 'a[data-list-item-id$="___saifcord-updates"]';
 
 function isAnnouncement(value: unknown): value is Announcement {
@@ -59,8 +62,31 @@ function UpdatesModal({ modalProps }: { modalProps: RenderModalProps; }) {
                     throw new Error("Invalid announcements feed");
                 }
 
-                setAnnouncements(payload.announcements.filter(isAnnouncement));
+                const validAnnouncements = payload.announcements.filter(isAnnouncement);
+                setAnnouncements(validAnnouncements);
                 setStatus("loaded");
+
+                // Deliver new public announcements through SaifCord's in-app
+                // notification system. These are also stored in its notification log.
+                const knownIds = await DataStore.get(NOTIFIED_ANNOUNCEMENTS_KEY) as string[] | undefined;
+                const known = new Set(Array.isArray(knownIds) ? knownIds : []);
+                const unseen = validAnnouncements.filter(item => !known.has(item.id));
+
+                // On first launch, announce only the newest item to avoid flooding
+                // a fresh install with the entire historical feed.
+                const toNotify = knownIds === undefined ? unseen.slice(0, 1) : unseen;
+                for (const item of toNotify) {
+                    await showNotification({
+                        title: item.title,
+                        body: item.description.length > 220 ? `${item.description.slice(0, 217)}…` : item.description,
+                        onClick: openUpdates
+                    });
+                }
+
+                await DataStore.set(
+                    NOTIFIED_ANNOUNCEMENTS_KEY,
+                    validAnnouncements.map(item => item.id)
+                );
             } catch {
                 if (!controller.signal.aborted) setStatus("error");
             }
