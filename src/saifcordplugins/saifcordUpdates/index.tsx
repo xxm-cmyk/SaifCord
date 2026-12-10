@@ -193,10 +193,12 @@ function replaceTabText(tab: HTMLAnchorElement, label: string): void {
             "overflow: visible",
             "color: var(--interactive-text-default, var(--text-normal))",
             "font-size: 12px",
-            "font-weight: 500",
+            "font-weight: 600",
             "line-height: 16px",
             "text-align: center",
-            "white-space: nowrap"
+            "white-space: nowrap",
+            "user-select: none",
+            "pointer-events: none"
         ].join(";");
         tab.appendChild(labelElement);
     }
@@ -220,6 +222,7 @@ function createUpdatesTab(templateAnchor: HTMLAnchorElement): HTMLElement {
     tab.setAttribute("data-testid", "saifcord-updates-tab");
     tab.setAttribute("aria-label", label);
     tab.setAttribute("title", label);
+    tab.style.cursor = "pointer";
     tab.removeAttribute("aria-current");
     tab.removeAttribute("aria-describedby");
 
@@ -274,7 +277,7 @@ function ensureUpdatesTab(): void {
         last.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING ? item : last
     , friendsItem);
 
-    const tabItem = createUpdatesTab(anchors.find(anchor => anchor.matches(HOME_TAB_SELECTORS[3])) ?? friendsAnchor);
+    const tabItem = createUpdatesTab(friendsAnchor);
     parent.insertBefore(tabItem, lastExistingItem.nextSibling);
 }
 
