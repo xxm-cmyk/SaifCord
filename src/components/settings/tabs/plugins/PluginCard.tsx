@@ -63,7 +63,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const isForkExclusive = FORK_EXCLUSIVE_PLUGINS.has(plugin.name);
     const isForkBranded = isForkExclusive || isUserPlugin || isSaifCordPlugin;
     const membershipRequired = isForkExclusive || isSaifCordPlugin;
-    const membershipLocked = membershipRequired && !isSaifCordMember && !isPluginEnabled(plugin.name);
+    const membershipLocked = membershipRequired && !isSaifCordMember;
 
     const isEnabled = () => isPluginEnabled(plugin.name);
 
@@ -82,7 +82,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const hiddenByBisect = isHiddenByBisect(plugin.name);
 
     function toggleEnabled() {
-        if (membershipRequired && !isSaifCordMember && !isPluginEnabled(plugin.name)) {
+        if (membershipRequired && !isSaifCordMember) {
             openSaifCordInvite();
             return;
         }
@@ -216,7 +216,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
             description={displayDescription}
             tags={plugin.tags}
             isNew={isNew}
-            enabled={isEnabled()}
+            enabled={membershipLocked ? false : isEnabled()}
             setEnabled={toggleEnabled}
             disabled={disabled || hiddenByBisect || membershipLocked}
             onMouseEnter={onMouseEnter}
