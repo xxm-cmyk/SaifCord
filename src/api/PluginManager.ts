@@ -344,7 +344,7 @@ export const startPlugin = traceFunction("startPlugin", function startPlugin(p: 
 
     // The entitlement check lives at the actual start boundary, not only in the UI.
     // Saved enabled flags remain untouched; the plugin simply does not execute.
-    if (requiresSaifCordMembership && !GuildStore.getGuild(SAIFCORD_GUILD_ID)) {
+    if (requiresSaifCordMembership && !GuildStore?.getGuild(SAIFCORD_GUILD_ID)) {
         logger.info(`Skipping ${p.name}: SaifCord server membership is required.`);
         return false;
     }
