@@ -1,12 +1,12 @@
 // ==UserScript==
-// @name            Equicord
-// @description     A Discord client mod - Web version
+// @name            SaifCord
+// @description     Arabic-first Discord client mod - Web version
 // @version         %version%
-// @author          Equicord (https://github.com/Equicord)
-// @namespace       https://github.com/Equicord/Equicord
-// @supportURL      https://github.com/Equicord/Equicord
-// @icon            https://raw.githubusercontent.com/Equicord/Equicord/refs/heads/main/browser/icon.png
-// @license         GPL-3.0
+// @author          Saif (https://github.com/xxm-cmyk)
+// @namespace       https://github.com/xxm-cmyk/SaifCord
+// @supportURL      https://github.com/xxm-cmyk/SaifCord
+// @icon            https://raw.githubusercontent.com/xxm-cmyk/SaifCord/main/browser/SaifCord.png
+// @license         GPL-3.0-or-later
 // @match           *://*.discord.com/*
 // @grant           GM_xmlhttpRequest
 // @grant           unsafeWindow
@@ -23,4 +23,4 @@
 // to overwrite stuff on the window on sites that use CSP. Use Tampermonkey or use a chromium based browser
 // https://github.com/violentmonkey/violentmonkey/issues/997
 
-// this is a compiled and minified version of Equicord. For the source code, visit the GitHub repo
+// this is a compiled and minified version of SaifCord. For the source code, visit the GitHub repo
