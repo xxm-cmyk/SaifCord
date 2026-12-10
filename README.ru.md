@@ -27,9 +27,13 @@ pnpm install --frozen-lockfile
 pnpm build
 ~~~
 
+## Официальные выпуски
+
+Готовые сборки публикуются на [GitHub Releases](https://github.com/xxm-cmyk/SaifCord/releases). Чтобы выпустить новую версию, обновите version в package.json, отправьте изменения в main и вручную запустите workflow **SaifCord Release** на ветке main в разделе Actions. Если страница Releases пуста, официальная сборка ещё не опубликована.
+
 ## Авторские права и лицензия
 
-SaifCord является производным проектом. Исходные уведомления об авторских правах, лицензии и указание авторства сохранены. См. NOTICE.md, TRADEMARK.md и LICENSE.
+SaifCord является производным проектом. См. NOTICE.md для текущих правил атрибуции, TRADEMARK.md для политики бренда SaifCord, UPSTREAM_NOTICE.md и UPSTREAM_TRADEMARK.md для сохранённых уведомлений Esharq, LICENSE для GPL-3.0-or-later и PRIVACY_POLICY.md для сведений о конфиденциальности.
 
 Основная кодовая база основана на [Equicord](https://github.com/Equicord/Equicord) и [Vencord](https://github.com/Vendicated/Vencord).
 
