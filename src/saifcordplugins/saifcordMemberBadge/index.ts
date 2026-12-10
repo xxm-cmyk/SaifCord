@@ -8,7 +8,7 @@ import definePlugin from "@utils/types";
 import { GuildMemberStore } from "@webpack/common";
 
 import { SAIFCORD_LOGO } from "@components/settings/esharqLogo";
-import { SAIFCORD_GUILD_ID } from "@utils/saifcordMembership";
+import { SAIFCORD_GUILD_ID } from "@utils/saifcordConstants";
 
 const memberBadge: ProfileBadge = {
     id: "saifcord-member",
