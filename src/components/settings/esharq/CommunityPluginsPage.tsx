@@ -7,14 +7,13 @@
 import "./communityPlugins.css";
 
 import { checkCompatibility, getLoaded } from "@api/CommunityPlugins";
-import { Settings } from "@api/Settings";
 import { openPluginModal } from "@components/settings/tabs/plugins/PluginModal";
 import { Switch } from "@components/Switch";
+import { openSaifCordInvite, useSaifCordMembership } from "@utils/saifcordMembership";
 import { t } from "@utils/esharqI18n";
 import { Alerts, React, useEffect, useState } from "@webpack/common";
 
 import { Card, NoticeStrip, StatRow } from "./Card";
-import { GateOverlay } from "./GateOverlay";
 import { ACCENT, SURFACE, UNIT } from "./tokens";
 
 interface Finding {
@@ -329,54 +328,29 @@ function PluginRow({ entry, loadError, onChanged, onRescan, rescanning }: {
  * يقف. هنا مكانها، وهنا يُقال من يملكها.
  */
 /**
- * الصفحة خلف بوّابة: لا تُصيَّر أصلاً حتى يقرأ العضو التحذير ويسحب الشريط.
- *
- * والموافقة تُحفَظ (`Settings.communityPluginsUnlocked`) فلا تُطلَب كل زيارة،
- * ومعها زرّ إعادة قفل لمن يشارك جهازه.
+ * لا تُحمَّل أدوات المجتمع ولا تظهر الصفحة إلا حين يكون الحساب عضواً في سيرفر SaifCord.
+ * فحص العضوية حيّ من GuildStore، وليس علامة محلية يستطيع المستخدم تفعيلها بنفسه.
  */
 export function CommunityPluginsPage() {
-    const [unlocked, setUnlocked] = useState(
-        () => Settings.plugins.Settings?.communityPluginsUnlocked === true
-    );
+    const isMember = useSaifCordMembership();
 
-    if (!unlocked) {
+    if (!isMember) {
         return (
-            <GateOverlay
-                unlocked={false}
+            <Card index={0}
                 title={t("إضافات المجتمع", "Community plugins")}
-                subtitle={t("قسم يُشغّل إضافات كتبها أشخاص من خارج SaifCord.",
-                    "A section that runs plugins written by people outside SaifCord.")}
-                slideLabel={t("اسحب لفتح القسم", "Slide to open the section")}
-                warnings={[
-                    t("هذه إضافات ليست من SaifCord. نحن نوفّر الميزة التي تُشغّلها فقط — لا نكتبها ولا نُراجعها ولا نُحدّثها.",
-                        "These plugins are not part of SaifCord. We only provide the feature that runs them — we don't write, review or update them."),
-                    // 🔴 كان البند الأوّل يقول «ولا نُصلحها» — وصار العميل يُصلح
-                    // فروق البنية فعلاً. تركُ الجملة يجعل وعدنا كاذباً أوّل مرّة،
-                    // فتُحدَّد حدود ما نفعله بدل أن يُنفى أصله.
-                    t("ونُصلح فروق البنية وحدها: أسماء وحداتٍ تختلف بين الشوكات، وصيغةَ استيرادٍ لا يفهمها مُترجِمنا. لا نُغيّر منطق الإضافة ولا نُصلح أعطالها، وما لا نعرف له مقابلاً نتركه ونقوله لك باسمه.",
-                        "And we only bridge structural differences: module names that differ between forks, and an import form our compiler does not understand. We never change a plugin's logic or fix its bugs, and anything we have no counterpart for is left alone and named for you."),
-                    t("الإضافة تعمل داخل ديسكورد بصلاحيات أي إضافة، فتستطيع ما تستطيعه أي إضافة. لا تُشغّل إلّا ما تثق بمصدره أنت.",
-                        "A plugin runs inside Discord with the same privileges as any plugin, so it can do whatever any plugin can. Only run what you trust."),
-                    t("ما تستورده يبقى على جهازك وحده: لا يُرفَع ولا يُشارَك، ولا يصل SaifCord ولا أي مستخدم آخر، ولا يدخل النسخ الاحتياطية ولا المزامنة.",
-                        "What you import stays on your machine alone: never uploaded or shared, never reaching SaifCord or any other user, and never included in backups or sync."),
-                    t("القرار قرارك وحدك، وSaifCord لا يتحمّل مسؤولية ما تستورده ولا ما ينتج عنه.",
-                        "The decision is yours alone. SaifCord takes no responsibility for what you import, or for what comes of it.")
-                ]}
-                onUnlock={() => {
-                    Settings.plugins.Settings.communityPluginsUnlocked = true;
-                    setUnlocked(true);
-                }}
-            />
+                subtitle={t("هذه الميزة متاحة لأعضاء مجتمع SaifCord.", "This feature is available to SaifCord community members.")}>
+                <NoticeStrip tone="danger">
+                    {t("انضم إلى سيرفر SaifCord للوصول إلى إضافات المجتمع. بعد الانضمام ستُفتح الصفحة تلقائياً. أعد تشغيل SaifCord لتحميل الإضافات المستوردة.", "Join the SaifCord Discord server to access community plugins. This page will unlock automatically after you join. Restart SaifCord to load previously imported plugins.")}
+                </NoticeStrip>
+                <Btn tone="accent" label={t("انضم إلى سيرفر SaifCord", "Join the SaifCord server")} onClick={openSaifCordInvite} />
+            </Card>
         );
     }
 
-    return <CommunityPluginsContent onRelock={() => {
-        Settings.plugins.Settings.communityPluginsUnlocked = false;
-        setUnlocked(false);
-    }} />;
+    return <CommunityPluginsContent />;
 }
 
-function CommunityPluginsContent({ onRelock }: { onRelock: () => void; }) {
+function CommunityPluginsContent() {
     const [entries, setEntries] = useState<Entry[] | null>(null);
     const [findings, setFindings] = useState<Finding[]>([]);
     const [importing, setImporting] = useState(false);
@@ -557,7 +531,6 @@ All of this is on your machine: no source is uploaded and no request is sent. An
                         label={importing ? t("جارٍ…", "Working…") : t("استورد مجلد إضافة", "Import a plugin folder")}
                         onClick={doImport} />
                     <Btn label={t("تحديث القائمة", "Refresh")} onClick={refresh} />
-                    <Btn label={t("أعد قفل القسم", "Lock the section again")} onClick={onRelock} />
                 </div>
 
                 {justImported !== null && (

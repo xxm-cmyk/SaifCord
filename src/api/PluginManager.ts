@@ -33,12 +33,13 @@ import { traceFunction } from "@debug/Tracer";
 import { Logger } from "@utils/Logger";
 import { onlyOnce } from "@utils/onlyOnce";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
+import { SAIFCORD_GUILD_ID } from "@utils/saifcordConstants";
 import { DefinedSettings, Patch, Plugin, PluginDef, PluginSettingDef, ReporterTestable, StartAt } from "@utils/types";
 import { FluxEvents } from "@vencord/discord-types";
-import { FluxDispatcher } from "@webpack/common";
+import { FluxDispatcher, GuildStore } from "@webpack/common";
 import { patches } from "@webpack/patcher";
 
-import Plugins from "~plugins";
+import Plugins, { PluginMeta } from "~plugins";
 export { Plugins as plugins };
 
 import { addAudioProcessor, removeAudioProcessor } from "./AudioPlayer";
@@ -49,6 +50,18 @@ import { addProfileSection, removeProfileSection } from "./ProfileSections";
 import { addUserAreaButton, removeUserAreaButton } from "./UserArea";
 
 const logger = new Logger("PluginManager", "#a6d189");
+
+function requiresSaifCordMembership(plugin: Plugin): boolean {
+    const folderName = PluginMeta[plugin.name]?.folderName ?? "";
+    return folderName.startsWith("src/saifcordplugins/")
+        || (plugin as any).isCommunityPlugin === true
+        || plugin.name === "ArabicAutoUpdater"
+        || plugin.name === "EsharqArabicLocale";
+}
+
+function hasSaifCordMembership(): boolean {
+    return GuildStore?.getGuild(SAIFCORD_GUILD_ID) != null;
+}
 
 export const PMLogger = logger;
 
@@ -217,7 +230,14 @@ export const startAllPlugins = traceFunction("startAllPlugins", function startAl
             const p = Plugins[name];
 
             const startAt = p.startAt ?? StartAt.WebpackReady;
-            if (startAt !== target) continue;
+            // A member-only plugin scheduled for Init may have reached this stage
+            // before Discord's guild store was populated. Retry it at WebpackReady.
+            const delayedMemberPlugin = target === StartAt.WebpackReady
+                && startAt === StartAt.Init
+                && requiresSaifCordMembership(p)
+                && hasSaifCordMembership()
+                && !p.started;
+            if (startAt !== target && !delayedMemberPlugin) continue;
 
             startPlugin(Plugins[name]);
         }
@@ -329,12 +349,19 @@ export function subscribeAllPluginsFluxEvents(fluxDispatcher: typeof FluxDispatc
     enabledPluginsSubscribedFlux = true;
 
     for (const name in Plugins) {
-        if (!isPluginEnabled(name)) continue;
+        if (!isPluginEnabled(name) || (requiresSaifCordMembership(Plugins[name]) && !hasSaifCordMembership())) continue;
         subscribePluginFluxEvents(Plugins[name], fluxDispatcher);
     }
 }
 
 export const startPlugin = traceFunction("startPlugin", function startPlugin(p: Plugin) {
+    // The entitlement check lives at the actual start boundary, not only in the UI.
+    // Saved enabled flags remain untouched; the plugin simply does not execute.
+    if (requiresSaifCordMembership(p) && !hasSaifCordMembership()) {
+        logger.info(`Skipping ${p.name}: SaifCord server membership is required.`);
+        return false;
+    }
+
     const {
         name, commands, contextMenus, managedStyle, userProfileBadges,
         onBeforeMessageEdit, onBeforeMessageSend, onMessageClick,
@@ -605,7 +632,15 @@ export const initPluginManager = onlyOnce(function init() {
         if (p.patches && isPluginEnabled(p.name)) {
             if (!IS_REPORTER || isReporterTestable(p, ReporterTestable.Patches)) {
                 for (const patch of p.patches) {
-                    addPatch(patch, p.name);
+                    if (requiresSaifCordMembership(p)) {
+                        const originalPredicate = patch.predicate;
+                        addPatch({
+                            ...patch,
+                            predicate: () => hasSaifCordMembership() && (originalPredicate?.() ?? true)
+                        }, p.name);
+                    } else {
+                        addPatch(patch, p.name);
+                    }
                 }
             }
         }

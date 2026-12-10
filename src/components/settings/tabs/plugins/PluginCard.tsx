@@ -13,6 +13,7 @@ import { classNameFactory } from "@utils/css";
 import { t } from "@utils/esharqI18n";
 import { resolvePluginDescription } from "@utils/i18n";
 import { Logger } from "@utils/Logger";
+import { openSaifCordInvite, useSaifCordMembership } from "@utils/saifcordMembership";
 import { Plugin } from "@utils/types";
 import { React, showToast, Toasts } from "@webpack/common";
 
@@ -47,6 +48,7 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     // Subscribe so the card re-renders on language toggle (resolvePluginDescription
     // reads the mode but does not itself establish a React subscription).
     useSettings(["plugins.Settings.arabicMode"]);
+    const isSaifCordMember = useSaifCordMembership();
     const displayDescription = resolvePluginDescription(plugin.name, plugin.description);
 
     const settings = Settings.plugins[plugin.name];
@@ -60,6 +62,8 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const isModifiedPlugin = plugin.isModified ?? false;
     const isForkExclusive = FORK_EXCLUSIVE_PLUGINS.has(plugin.name);
     const isForkBranded = isForkExclusive || isUserPlugin || isSaifCordPlugin;
+    const membershipRequired = isForkExclusive || isSaifCordPlugin;
+    const membershipLocked = membershipRequired && !isSaifCordMember;
 
     const isEnabled = () => isPluginEnabled(plugin.name);
 
@@ -78,6 +82,10 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const hiddenByBisect = isHiddenByBisect(plugin.name);
 
     function toggleEnabled() {
+        if (membershipRequired && !isSaifCordMember) {
+            openSaifCordInvite();
+            return;
+        }
         // لا يُلمَس شيء ما دامت الجلسة تُخفيها: الإعدادات على حالها، والعرض
         // وحده مُعطَّل — فكتابةٌ هنا تُفسد ما سيعود بعد انتهاء التنصيف.
         if (hiddenByBisect) return;
@@ -195,7 +203,9 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
     const toggleTooltip = hiddenByBisect
         ? t("مخفيّة مؤقّتاً بجلسة تنصيف انهيار. إعداداتك لم تتغيّر — تعود بعد إعادة تشغيل SaifCord.",
             "Temporarily hidden by a crash-bisect session. Your settings are untouched — it returns after you restart SaifCord.")
-        : undefined;
+        : membershipLocked
+            ? t("هذه إضافة حصرية لأعضاء مجتمع SaifCord. انضم إلى السيرفر لفتحها.", "This plugin is exclusive to SaifCord community members. Join the server to unlock it.")
+            : undefined;
 
     return (
         <AddonCard
@@ -206,12 +216,22 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
             description={displayDescription}
             tags={plugin.tags}
             isNew={isNew}
-            enabled={isEnabled()}
+            enabled={membershipLocked ? false : isEnabled()}
             setEnabled={toggleEnabled}
-            disabled={disabled || hiddenByBisect}
+            disabled={disabled || hiddenByBisect || membershipLocked}
             onMouseEnter={onMouseEnter}
             onMouseLeave={onMouseLeave}
-            infoButton={
+            infoButton={membershipLocked ? (
+                <button
+                    type="button"
+                    title={t("انضم إلى سيرفر SaifCord لفتح الإضافة", "Join the SaifCord server to unlock this plugin")}
+                    aria-label={t("انضم إلى سيرفر SaifCord", "Join the SaifCord server")}
+                    onClick={openSaifCordInvite}
+                    className={cl("info-button")}
+                >
+                    🔒
+                </button>
+            ) : (
                 <button
                     role="switch"
                     onClick={() => openPluginModal(plugin, onRestartNeeded)}
@@ -222,6 +242,6 @@ export function PluginCard({ plugin, disabled, onRestartNeeded, onMouseEnter, on
                         : <InfoIcon className={cl("info-icon")} />
                     }
                 </button>
-            } />
+            )} />
     );
 }
