@@ -10,7 +10,7 @@ export const SAIFCORD_INVITE_URL = "https://discord.gg/nxt1";
 
 /** Membership is read from Discord's live guild cache, never from a saved local flag. */
 export function isSaifCordMember(): boolean {
-    return GuildStore.getGuild(SAIFCORD_GUILD_ID) != null;
+    return GuildStore?.getGuild(SAIFCORD_GUILD_ID) != null;
 }
 
 /** Re-renders when Discord's guild store changes, including after joining or leaving. */
