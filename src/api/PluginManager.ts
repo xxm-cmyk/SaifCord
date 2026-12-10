@@ -35,10 +35,11 @@ import { onlyOnce } from "@utils/onlyOnce";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
 import { DefinedSettings, Patch, Plugin, PluginDef, PluginSettingDef, ReporterTestable, StartAt } from "@utils/types";
 import { FluxEvents } from "@vencord/discord-types";
-import { FluxDispatcher } from "@webpack/common";
+import { FluxDispatcher, GuildStore } from "@webpack/common";
+import { SAIFCORD_GUILD_ID } from "@utils/saifcordMembership";
 import { patches } from "@webpack/patcher";
 
-import Plugins from "~plugins";
+import Plugins, { PluginMeta } from "~plugins";
 export { Plugins as plugins };
 
 import { addAudioProcessor, removeAudioProcessor } from "./AudioPlayer";
@@ -335,6 +336,19 @@ export function subscribeAllPluginsFluxEvents(fluxDispatcher: typeof FluxDispatc
 }
 
 export const startPlugin = traceFunction("startPlugin", function startPlugin(p: Plugin) {
+    const folderName = PluginMeta[p.name]?.folderName ?? "";
+    const requiresSaifCordMembership = folderName.startsWith("src/saifcordplugins/")
+        || (p as any).isCommunityPlugin === true
+        || p.name === "ArabicAutoUpdater"
+        || p.name === "EsharqArabicLocale";
+
+    // The entitlement check lives at the actual start boundary, not only in the UI.
+    // Saved enabled flags remain untouched; the plugin simply does not execute.
+    if (requiresSaifCordMembership && !GuildStore.getGuild(SAIFCORD_GUILD_ID)) {
+        logger.info(`Skipping ${p.name}: SaifCord server membership is required.`);
+        return false;
+    }
+
     const {
         name, commands, contextMenus, managedStyle, userProfileBadges,
         onBeforeMessageEdit, onBeforeMessageSend, onMessageClick,
