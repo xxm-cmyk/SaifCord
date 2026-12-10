@@ -5,7 +5,7 @@
 
 import { BadgePosition, ProfileBadge } from "@api/Badges";
 import { EquicordDevs } from "@utils/constants";
-import { definePlugin } from "@utils/types";
+import definePlugin from "@utils/types";
 import { GuildMemberStore } from "@webpack/common";
 
 import { SAIFCORD_LOGO } from "@components/settings/esharqLogo";
