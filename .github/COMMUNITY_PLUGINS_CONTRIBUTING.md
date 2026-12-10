@@ -43,7 +43,7 @@ The commit must be the exact commit containing the reviewed source. Hashes are c
 - Do not add remote code execution, obfuscated code, hidden persistence, or unrelated network endpoints.
 - Do not include Node/Electron main-process modules; community plugins run in the Discord renderer.
 - Include a clear description, author attribution, version, and reproducible source hashes.
-- Test against the current SaudiCord build and document known limitations.
+- Test against the current SaifCord build and document known limitations.
 
 ## Maintainer review checklist
 
@@ -56,4 +56,4 @@ The commit must be the exact commit containing the reviewed source. Hashes are c
 Plugins are still third-party code after review. Users must see the source, publisher, version, and a warning before installing or enabling one.
 ## Runtime security gate
 
-The desktop importer performs a second static inspection before accepting local source. Direct credential-access patterns, dynamic execution, and native-process imports are blocking findings; network calls and obfuscation indicators are warnings. The scanner is intentionally conservative and can produce false positives or miss behavior hidden through indirection. It is not a sandbox or a security guarantee. Remote catalog installation is implemented in the desktop app: it fetches only from the fixed SaudiCord repository, pins every source file to a full commit, verifies per-file SHA-256, and then uses the same importer and runtime scanner. Catalog installs remain disabled until the user explicitly enables them.
+The desktop importer performs a second static inspection before accepting local source. Direct credential-access patterns, dynamic execution, and native-process imports are blocking findings; network calls and obfuscation indicators are warnings. The scanner is intentionally conservative and can produce false positives or miss behavior hidden through indirection. It is not a sandbox or a security guarantee. Remote catalog installation is implemented in the desktop app: it fetches only from the fixed SaifCord repository, pins every source file to a full commit, verifies per-file SHA-256, and then uses the same importer and runtime scanner. Catalog installs remain disabled until the user explicitly enables them.
