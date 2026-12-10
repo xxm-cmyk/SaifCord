@@ -1,1 +1,27 @@
-Equicord is designed with user privacy in mind and doesn’t collect or share any personal data. Since it’s an extension for Discord, it operates entirely within the Discord platform. This means all interactions and data management follow Discord’s privacy policies, which you can check out at [discord.com/privacy](https://discord.com/privacy/). So, while Equicord doesn’t handle your data, it’s a good idea to review Discord’s policy to understand how your information is managed. This setup ensures transparency and follows standard practices for third-party tools working within larger platforms.
+# سياسة الخصوصية — SaifCord
+
+SaifCord تعديل مستقل لعميل Discord، ويعمل على جهاز المستخدم. لا ينبغي اعتبار ذلك ضماناً بأن كل البيانات تبقى محلياً أو بأن كل الإضافات تتبع سياسة خصوصية واحدة.
+
+## الاتصالات والبيانات
+
+- يتصل Discord بخدمات Discord وفق سياسة الخصوصية وشروط الخدمة الخاصة به.
+- قد تتصل SaifCord وميزاته وخدمات التحديث أو دليل الإضافات بمواقع أخرى لتوفير وظائفها.
+- الإضافات المفعّلة، خصوصاً إضافات المجتمع، قد تقرأ البيانات المتاحة داخل عميل Discord أو ترسل بيانات إلى خدمات خارجية. تختلف طريقة المعالجة حسب الإضافة والخدمة.
+- الفحص الأمني الآلي للمصدر يساعد على اكتشاف أنماط خطرة، لكنه ليس عزلاً برمجياً ولا يثبت أن الإضافة آمنة.
+
+## مسؤولية المستخدم
+
+1. راجع مصدر الإضافة والجهات التي تتصل بها قبل تفعيلها.
+2. عطّل الإضافات التي لا تحتاجها أو لا تثق بمصدرها.
+3. لا تشارك رموز الدخول أو كلمات المرور أو ملفات الجلسات مع أي شخص.
+4. راجع سياسة الخصوصية الخاصة بالخدمة الخارجية عند استخدام ميزة تتصل بها.
+
+## سياسات الأطراف الأخرى
+
+سياسة Discord تنطبق على البيانات التي تعالجها Discord. أما الخدمات الخارجية والإضافات التابعة لأطراف أخرى فلها سياساتها الخاصة، ولا تحل هذه الوثيقة محلها.
+
+روابط مرجعية:
+- [Discord Privacy Policy](https://discord.com/privacy)
+- [SaifCord Community Plugin Catalog](community-plugins/README.md)
+
+هذه الوثيقة وصف عام لسلوك المشروع وليست ضماناً أمنياً أو قانونياً. راجع الشيفرة والسياسات المرتبطة بكل ميزة قبل استخدامها.
