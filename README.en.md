@@ -41,7 +41,7 @@ If the Releases page is empty, no official release has been published yet. Sourc
 
 ## Credits and licensing
 
-SaifCord is a derivative project. Original copyright notices, licenses, and attribution are retained. See NOTICE.md, TRADEMARK.md, and LICENSE.
+SaifCord is a derivative project. Original file-level notices and licenses are retained. See NOTICE.md for current attribution guidance, TRADEMARK.md for the SaifCord identity policy, UPSTREAM_NOTICE.md and UPSTREAM_TRADEMARK.md for preserved Esharq-era notices where applicable, LICENSE for GPL-3.0-or-later, and PRIVACY_POLICY.md for privacy details.
 
 The core is based on [Equicord](https://github.com/Equicord/Equicord), which is itself based on [Vencord](https://github.com/Vendicated/Vencord).
 
