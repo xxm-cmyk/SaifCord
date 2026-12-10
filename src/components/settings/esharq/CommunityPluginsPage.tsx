@@ -328,10 +328,8 @@ function PluginRow({ entry, loadError, onChanged, onRescan, rescanning }: {
  * يقف. هنا مكانها، وهنا يُقال من يملكها.
  */
 /**
- * الصفحة خلف بوّابة: لا تُصيَّر أصلاً حتى يقرأ العضو التحذير ويسحب الشريط.
- *
- * والموافقة تُحفَظ (`Settings.communityPluginsUnlocked`) فلا تُطلَب كل زيارة،
- * ومعها زرّ إعادة قفل لمن يشارك جهازه.
+ * لا تُحمَّل أدوات المجتمع ولا تظهر الصفحة إلا حين يكون الحساب عضواً في سيرفر SaifCord.
+ * فحص العضوية حيّ من GuildStore، وليس علامة محلية يستطيع المستخدم تفعيلها بنفسه.
  */
 export function CommunityPluginsPage() {
     const isMember = useSaifCordMembership();
@@ -342,7 +340,7 @@ export function CommunityPluginsPage() {
                 title={t("إضافات المجتمع", "Community plugins")}
                 subtitle={t("هذه الميزة متاحة لأعضاء مجتمع SaifCord.", "This feature is available to SaifCord community members.")}>
                 <NoticeStrip tone="danger">
-                    {t("انضم إلى سيرفر SaifCord للوصول إلى إضافات المجتمع. بعد الانضمام ستُفتح الصفحة تلقائياً.", "Join the SaifCord Discord server to access community plugins. This page will unlock automatically after you join.")}
+                    {t("انضم إلى سيرفر SaifCord للوصول إلى إضافات المجتمع. بعد الانضمام ستُفتح الصفحة تلقائياً. أعد تشغيل SaifCord لتحميل الإضافات المستوردة.", "Join the SaifCord Discord server to access community plugins. This page will unlock automatically after you join. Restart SaifCord to load previously imported plugins.")}
                 </NoticeStrip>
                 <Btn tone="accent" label={t("انضم إلى سيرفر SaifCord", "Join the SaifCord server")} onClick={openSaifCordInvite} />
             </Card>
