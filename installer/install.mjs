@@ -45,6 +45,10 @@ function guarded(fn, target = "ملف Discord") {
 function copyPathSync(source, destination) {
     cpSync(source, destination, { recursive: true, errorOnExist: true, force: false });
 }
+function hasDiscordArchive(resources) {
+    return ["app.asar", "_app.asar", "app.saudicord.original.asar", "app.saifcord.rollback.tmp"]
+        .some(name => existsSync(join(resources, name)));
+}
 function latestResources(base) {
     if (!existsSync(base)) return undefined;
     const versions = readdirSync(base)
@@ -60,7 +64,7 @@ function latestResources(base) {
         });
     for (const v of versions) {
         const p = join(base, v.name, "resources");
-        if (existsSync(join(p, "app.asar"))) return p;
+        if (hasDiscordArchive(p)) return p;
     }
 }
 function resolveCustomResources(selected) {
@@ -69,10 +73,10 @@ function resolveCustomResources(selected) {
         fail("المجلد المحدد غير موجود أو ليس مجلداً صالحاً: " + chosen);
 
     const leaf = basename(chosen).toLowerCase();
-    if (leaf === "resources" && existsSync(join(chosen, "app.asar"))) return chosen;
-    if (leaf.startsWith("app-") && existsSync(join(chosen, "resources", "app.asar")))
+    if (leaf === "resources" && hasDiscordArchive(chosen)) return chosen;
+    if (leaf.startsWith("app-") && hasDiscordArchive(join(chosen, "resources")))
         return join(chosen, "resources");
-    if (existsSync(join(chosen, "resources", "app.asar"))) return join(chosen, "resources");
+    if (hasDiscordArchive(join(chosen, "resources"))) return join(chosen, "resources");
 
     const found = latestResources(chosen);
     if (found) return found;
