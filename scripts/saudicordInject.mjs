@@ -221,6 +221,8 @@ if (uninstall) {
 }
 
 // ── التثبيت ──────────────────────────────────────────────────────────
+if (!existsSync(APP)) fail("app.asar غير موجود في مسار Discord المحدد؛ لم يتم إجراء أي تغيير.");
+
 const BUILT = join(ROOT, "dist", "desktop.asar");
 
 /**
@@ -292,28 +294,54 @@ function bridgeIsCurrent() {
     }
 }
 
-// إعادة التسمية **مرّة واحدة**: لو كرّرناها على تثبيتنا لصار `_app.asar`
-// هو أرشيفنا الصغير وضاع ديسكورد الأصلي نهائياً.
-if (!existsSync(BACKUP)) {
-    guarded(() => {
-        renameSync(APP, BACKUP);
-        writeFileSync(APP, bridge);
-    });
-    console.log("  أُعيد تسمية app.asar ← _app.asar");
-} else {
-    console.log("  _app.asar موجود سلفاً (إعادة تثبيت) — الأصل محفوظ");
+// اكتب الجسر في ملف مؤقت وتحقّق من أرشيفه قبل لمس app.asar.
+// إذا فشل الاستبدال بعد نقل الأصل، أعد الأصل فوراً بدلاً من ترك Discord بلا app.asar.
+function installBridgeSafely() {
+    const TEMP = join(RESOURCES, `app.saifcord.${process.pid}.tmp`);
+    try {
+        if (existsSync(TEMP)) rmSync(TEMP, { recursive: true, force: true });
+        writeFileSync(TEMP, bridge);
 
-    // الحمولة وحدها هي ما يتغيّر بين بناء وآخر؛ الجسر ثابت ما دام مساره
-    // نفسه. فلا نحذف ملفاً ونعيد كتابته بنفس المعنى — كان ذلك يُفشل كل
-    // إعادة تثبيت وديسكورد يعمل، بلا أي فائدة مقابل الفشل.
-    if (bridgeIsCurrent()) {
-        console.log("  الجسر مطابق سلفاً — حُدِّثت الحمولة وحدها");
-    } else {
-        guarded(() => {
-            if (existsSync(APP)) rmSync(APP, { recursive: true, force: true });
-            writeFileSync(APP, bridge);
-        });
+        const stagedIndex = readAsarFile(TEMP, "index.js");
+        if (stagedIndex === undefined || stagedIndex.toString("utf8") !== indexJs) {
+            throw new Error("تعذّر التحقق من ملف الجسر المؤقت؛ لم يتم استبدال app.asar.");
+        }
+
+        if (!existsSync(BACKUP)) {
+            renameSync(APP, BACKUP);
+            console.log("  أُعيد تسمية app.asar ← _app.asar");
+        } else if (existsSync(APP)) {
+            rmSync(APP, { recursive: true, force: true });
+        }
+
+        renameSync(TEMP, APP);
+    } catch (error) {
+        try {
+            if (existsSync(TEMP)) rmSync(TEMP, { recursive: true, force: true });
+        } catch {}
+
+        if (!existsSync(APP) && existsSync(BACKUP)) {
+            try {
+                renameSync(BACKUP, APP);
+            } catch (restoreError) {
+                throw new Error(
+                    `فشل تثبيت SaifCord وتعذّرت استعادة Discord تلقائياً. النسخة الأصلية ما زالت محفوظة في: ${BACKUP}. سبب الاستعادة: ${restoreError.message}`,
+                    { cause: error }
+                );
+            }
+        }
+
+        if (error.code === "EPERM" || error.code === "EBUSY") {
+            fail("ديسكورد ما زال يستخدم ملفاته. أغلق النسخة المحددة ثم أعد المحاولة.");
+        }
+        throw error;
     }
+}
+
+if (bridgeIsCurrent()) {
+    console.log("  الجسر مطابق سلفاً — لا حاجة لاستبداله");
+} else {
+    installBridgeSafely();
 }
 
 console.log(`✔ ثُبِّت SaifCord في ${RESOURCES}`);
