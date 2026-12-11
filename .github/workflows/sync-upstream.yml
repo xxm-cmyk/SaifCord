@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
     sync:
-        name: Import missing Equicord plugins safely
+        name: Import complete missing Equicord plugins
         if: github.repository == 'xxm-cmyk/SaifCord' && (github.event_name != 'schedule' || vars.ENABLE_UPSTREAM_SYNC == 'true')
         runs-on: ubuntu-latest
         steps:
@@ -39,16 +39,26 @@ jobs:
             - name: Clone Equicord upstream
               run: git clone --depth 1 --branch main https://github.com/Equicord/Equicord.git /tmp/equicord
 
-            - name: Import files that do not exist in SaifCord
+            - name: Import only wholly new plugin directories
               id: import
               shell: bash
               run: |
+                  set -euo pipefail
                   mkdir -p src/equicordplugins
-                  rsync -a --ignore-existing /tmp/equicord/src/equicordplugins/ src/equicordplugins/
-                  COUNT=$(git status --short -- src/equicordplugins | wc -l | tr -d ' ')
-                  echo "changed=$COUNT" >> "$GITHUB_OUTPUT"
-                  echo "New paths staged for review: $COUNT"
-                  git status --short -- src/equicordplugins
+                  imported=0
+                  while IFS= read -r -d '' source_dir; do
+                      plugin="$(basename "$source_dir")"
+                      target="src/equicordplugins/$plugin"
+                      if [[ ! -e "$target" ]]; then
+                          cp -a "$source_dir" "$target"
+                          echo "Imported complete plugin: $plugin"
+                          imported=$((imported + 1))
+                      else
+                          echo "Skipped existing plugin directory: $plugin"
+                      fi
+                  done < <(find /tmp/equicord/src/equicordplugins -mindepth 1 -maxdepth 1 -type d -print0 | sort -z)
+                  echo "changed=$imported" >> "$GITHUB_OUTPUT"
+                  echo "Complete new plugin directories: $imported"
 
             - name: Install dependencies
               if: steps.import.outputs.changed != '0'
@@ -74,9 +84,9 @@ jobs:
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git add src/equicordplugins
-                  git commit -m "sync: import verified missing Equicord plugins"
+                  git commit -m "sync: import complete verified Equicord plugins"
                   git push origin HEAD:main
 
-            - name: No new files
+            - name: No new plugins
               if: steps.import.outputs.changed == '0'
-              run: echo "No missing Equicord plugin files to import."
+              run: echo "No wholly new Equicord plugin directories to import."
