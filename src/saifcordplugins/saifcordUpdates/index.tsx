@@ -8,8 +8,7 @@ import * as DataStore from "@api/DataStore";
 import { BackupRestoreIcon } from "@components/Icons";
 import { t } from "@utils/esharqI18n";
 import definePlugin from "@utils/types";
-import type { RenderModalProps } from "@vencord/discord-types";
-import { Modal, createRoot, openModal, useEffect, useState } from "@webpack/common";
+import { createRoot, useEffect, useState } from "@webpack/common";
 
 interface Announcement {
     id: string;
@@ -38,7 +37,7 @@ function isAnnouncement(value: unknown): value is Announcement {
         && (item.category === undefined || typeof item.category === "string");
 }
 
-function UpdatesModal({ modalProps }: { modalProps: RenderModalProps; }) {
+function UpdatesPage({ onClose }: { onClose: () => void; }) {
     const [announcements, setAnnouncements] = useState<Announcement[]>([]);
     const [status, setStatus] = useState<"loading" | "loaded" | "error">("loading");
     const [retry, setRetry] = useState(0);
@@ -97,12 +96,23 @@ function UpdatesModal({ modalProps }: { modalProps: RenderModalProps; }) {
     }, [retry]);
 
     return (
-        <Modal
-            {...modalProps}
-            size="lg"
-            title={t("تحديثات SaifCord", "SaifCord Updates")}
-        >
-            <div style={{ display: "flex", flexDirection: "column", gap: 16, padding: "4px 2px 12px" }}>
+        <main style={{ position: "fixed", inset: 0, zIndex: 1000, overflowY: "auto", background: "var(--background-primary)", color: "var(--text-normal)" }}>
+            <div style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 48px" }}>
+                <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 24 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <div style={{ display: "grid", placeItems: "center", width: 42, height: 42, borderRadius: 12, background: "var(--background-secondary)", color: "var(--text-brand)" }}>
+                            <BackupRestoreIcon width={24} height={24} />
+                        </div>
+                        <div>
+                            <h1 style={{ margin: 0, color: "var(--header-primary)", fontSize: 24, fontWeight: 800 }}>{t("التحديثات", "Updates")}</h1>
+                            <div style={{ color: "var(--text-muted)", fontSize: 13 }}>{t("آخر أخبار وإعلانات SaifCord", "SaifCord news and announcements")}</div>
+                        </div>
+                    </div>
+                    <button type="button" onClick={onClose} style={{ border: 0, borderRadius: 8, padding: "9px 14px", background: "var(--background-secondary)", color: "var(--text-normal)", cursor: "pointer", fontWeight: 600 }}>
+                        {t("العودة", "Back")}
+                    </button>
+                </header>
+                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 14, padding: 16, borderRadius: 12, background: "var(--background-secondary)" }}>
                     <div style={{ display: "grid", placeItems: "center", width: 44, height: 44, flexShrink: 0, borderRadius: 12, background: "var(--background-tertiary)", color: "var(--text-brand)" }}>
                         <BackupRestoreIcon width={24} height={24} />
@@ -166,13 +176,29 @@ function UpdatesModal({ modalProps }: { modalProps: RenderModalProps; }) {
                         <div style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 12 }}>{item.date}</div>
                     </article>
                 ))}
+                </div>
             </div>
-        </Modal>
+        </main>
     );
 }
 
+let updatesPageRoot: ReturnType<typeof createRoot> | undefined;
+let updatesPageHost: HTMLDivElement | undefined;
+
+function closeUpdates(): void {
+    updatesPageRoot?.unmount();
+    updatesPageRoot = undefined;
+    updatesPageHost?.remove();
+    updatesPageHost = undefined;
+}
+
 function openUpdates(): void {
-    openModal(modalProps => <UpdatesModal modalProps={modalProps} />);
+    if (updatesPageHost?.isConnected) return;
+    updatesPageHost = document.createElement("div");
+    updatesPageHost.id = "saifcord-updates-page";
+    document.body.appendChild(updatesPageHost);
+    updatesPageRoot = createRoot(updatesPageHost);
+    updatesPageRoot.render(<UpdatesPage onClose={closeUpdates} />);
 }
 
 const mountedRoots = new Map<HTMLElement, { unmount(): void; }>();
@@ -303,7 +329,8 @@ function ensureUpdatesTab(): void {
         last.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING ? item : last
     , friendsItem);
 
-    const tabItem = createUpdatesTab(friendsAnchor);
+    const previousTab = lastExistingItem.querySelector<HTMLAnchorElement>("a") ?? friendsAnchor;
+    const tabItem = createUpdatesTab(previousTab);
     parent.insertBefore(tabItem, lastExistingItem.nextSibling);
 }
 
@@ -328,6 +355,7 @@ export default definePlugin({
     },
 
     stop() {
+        closeUpdates();
         observer?.disconnect();
         observer = undefined;
 
