@@ -29,6 +29,6 @@ This deployment is linked to the repository root. Configure:
 - Start command: `cd /home/container/bot && npm install --no-fund --no-audit && exec node index.js`
 - Environment secret: `DISCORD_TOKEN`
 
-The app already recognizes the SaifCord bot ID `1528492372248236183` in `src/utils/constants.ts`. The token must belong to that bot for the in-chat plugin card to appear. If it belongs to a different bot, update the client-side allowlist to that bot's verified ID before expecting inline cards.
+The app recognizes the SaifCord bot ID `1581986150254387312` in `src/utils/constants.ts`. The token must belong to that bot for the in-chat plugin card to appear. Plugin cards open the matching source folder in the SaifCord GitHub repository; they do not route through Esharq.
 
 The catalog is read from `src/plugins`, `src/equicordplugins`, `src/saifcordplugins` and `src/userplugins` at startup. Restart after pulling repository updates so the search index refreshes.
