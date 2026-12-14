@@ -47,6 +47,7 @@ import { openContributorModal } from "./ContributorModal";
 import { FavoriteButton, GithubButton, WebsiteButton } from "./PluginModalButtons";
 
 const cl = classNameFactory("vc-plugin-modal-");
+const SAIFCORD_OWNER_ID = "1457893719121596619";
 
 const AvatarStyles = findCssClassesLazy("moreUsers", "avatar", "clickableAvatar");
 const CloseButton = findComponentByCodeLazy("CLOSE_BUTTON_LABEL");
@@ -94,19 +95,41 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     // avoid layout shift by showing dummy users while loading users
     const fallbackAuthors = useMemo(() => [makeDummyUser({ username: "Loading...", id: "-1465912127305809920" })], []);
     const [authors, setAuthors] = useState<Partial<User>[]>([]);
+    const pluginMeta = PluginMeta[plugin.name];
+    const pluginFolder = pluginMeta?.folderName ?? "";
+    const includeSaifCordOwner =
+        pluginFolder.startsWith("src/saifcordplugins/") ||
+        pluginFolder.startsWith("src/plugins/") ||
+        plugin.name === "ArabicAutoUpdater" ||
+        plugin.name === "EsharqArabicLocale";
 
     useEffect(() => {
         (async () => {
-            for (const [index, user] of plugin.authors.slice(0, 6).entries()) {
+            for (const user of plugin.authors.slice(0, 6)) {
                 try {
                     const author = user.id
                         ? await UserUtils.getUser(String(user.id))
                             .catch(() => makeDummyUser({ username: user.name }))
                         : makeDummyUser({ username: user.name });
 
-                    setAuthors(a => [...a, author]);
+                    setAuthors(a => a.some(existing => existing.id === author.id) ? a : [...a, author]);
                 } catch (e) {
                     continue;
+                }
+            }
+
+            // SaifCord-only plugins are credited to their owner. Vencord plugins
+            // carry both SaifCord and Vencord source badges, so upstream authors
+            // stay visible and Saif is added as the SaifCord maintainer.
+            if (includeSaifCordOwner) {
+                try {
+                    const owner = await UserUtils.getUser(SAIFCORD_OWNER_ID)
+                        .catch(() => makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID }));
+                    setAuthors(a => a.some(existing => existing.id === SAIFCORD_OWNER_ID) ? a : [...a, owner]);
+                } catch {
+                    setAuthors(a => a.some(existing => existing.id === SAIFCORD_OWNER_ID)
+                        ? a
+                        : [...a, makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID })]);
                 }
             }
         })();
@@ -192,7 +215,6 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
         );
     }
 
-    const pluginMeta = PluginMeta[plugin.name];
     const isEquicordPlugin = pluginMeta.folderName.startsWith("src/equicordplugins/") ?? false;
 
     return (
@@ -243,7 +265,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                                             className={AvatarStyles.avatar}
                                             src={user.getAvatarURL(void 0, 80, true)}
                                             alt={user.username}
-                                            title={user.username}
+                                            title={user.id === SAIFCORD_OWNER_ID ? "Saif • SaifCord" : user.username}
                                         />
                                     </Clickable>
                                 )}
