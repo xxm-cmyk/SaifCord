@@ -99,6 +99,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     const pluginFolder = pluginMeta?.folderName ?? "";
     const includeSaifCordOwner =
         pluginFolder.startsWith("src/saifcordplugins/") ||
+        pluginFolder.startsWith("src/userplugins/") ||
         pluginFolder.startsWith("src/plugins/") ||
         plugin.name === "ArabicAutoUpdater" ||
         plugin.name === "EsharqArabicLocale";

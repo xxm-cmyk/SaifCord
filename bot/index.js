@@ -18,15 +18,11 @@ if (!DISCORD_TOKEN) {
 }
 
 const pluginCommand = new SlashCommandBuilder()
-    .setName("plugin")
-    .setNameLocalizations({ ar: "بلوقن" })
-    .setDescription("Search for a SaifCord plugin")
-    .setDescriptionLocalizations({ ar: "ابحث عن إضافة في SaifCord" })
+    .setName("بلوقن")
+    .setDescription("ابحث عن إضافة في SaifCord")
     .addStringOption(option => option
-        .setName("query")
-        .setNameLocalizations({ ar: "الاسم" })
-        .setDescription("The plugin name, even approximately")
-        .setDescriptionLocalizations({ ar: "اسم الإضافة أو جزء منه" })
+        .setName("الاسم")
+        .setDescription("اسم الإضافة أو جزء منه")
         .setRequired(true)
         .setMaxLength(64)
     );
@@ -74,7 +70,7 @@ async function registerCommands(applicationId) {
     await rest.put(Routes.applicationCommands(applicationId), {
         body: [pluginCommand.toJSON()]
     });
-    console.log("[SaifBot] Registered /plugin (localized as /بلوقن).");
+    console.log("[SaifBot] Registered /بلوقن.");
 }
 
 client.once(Events.ClientReady, async readyClient => {
@@ -94,9 +90,9 @@ client.once(Events.ClientReady, async readyClient => {
 
 client.on(Events.InteractionCreate, async interaction => {
     if (!interaction.isChatInputCommand()) return;
-    if (interaction.commandName !== "plugin" && interaction.commandName !== "بلوقن") return;
+    if (interaction.commandName !== "بلوقن") return;
 
-    const query = interaction.options.getString("query", true).trim();
+    const query = interaction.options.getString("الاسم", true).trim();
     if (!query) {
         await interaction.reply({ content: "اكتب اسم الإضافة للبحث عنها.", ephemeral: true });
         return;
