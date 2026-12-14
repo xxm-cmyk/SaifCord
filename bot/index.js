@@ -2,6 +2,7 @@ const {
     Client,
     Events,
     GatewayIntentBits,
+    PermissionFlagsBits,
     REST,
     Routes,
     SlashCommandBuilder
@@ -18,13 +19,24 @@ if (!DISCORD_TOKEN) {
 }
 
 const pluginCommand = new SlashCommandBuilder()
-    .setName("بلوقن")
-    .setDescription("ابحث عن إضافة في SaifCord")
+    .setName("plugin")
+    .setDescription("Search for a plugin in SaifCord")
     .addStringOption(option => option
-        .setName("الاسم")
-        .setDescription("اسم الإضافة أو جزء منه")
+        .setName("name")
+        .setDescription("Plugin name or part of its name")
         .setRequired(true)
         .setMaxLength(64)
+    );
+
+const sayCommand = new SlashCommandBuilder()
+    .setName("say")
+    .setDescription("Send a message as SaifCord System")
+    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+    .addStringOption(option => option
+        .setName("message")
+        .setDescription("The message the bot should send")
+        .setRequired(true)
+        .setMaxLength(2000)
     );
 
 const client = new Client({
@@ -56,7 +68,7 @@ function makePluginCard(plugin, alternatives) {
                     {
                         type: 2,
                         style: 5,
-                        label: "فتح الإضافة",
+                        label: "Open plugin",
                         url: pluginUrl
                     }
                 ]
@@ -68,9 +80,9 @@ function makePluginCard(plugin, alternatives) {
 async function registerCommands(applicationId) {
     const rest = new REST({ version: "10" }).setToken(DISCORD_TOKEN);
     await rest.put(Routes.applicationCommands(applicationId), {
-        body: [pluginCommand.toJSON()]
+        body: [pluginCommand.toJSON(), sayCommand.toJSON()]
     });
-    console.log("[SaifBot] Registered /بلوقن.");
+    console.log("[SaifBot] Registered /plugin and /say (Administrator only).");
 }
 
 client.once(Events.ClientReady, async readyClient => {
@@ -90,18 +102,40 @@ client.once(Events.ClientReady, async readyClient => {
 
 client.on(Events.InteractionCreate, async interaction => {
     if (!interaction.isChatInputCommand()) return;
-    if (interaction.commandName !== "بلوقن") return;
+    if (interaction.commandName === "say") {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
+            await interaction.reply({
+                content: "You need Administrator permission to use this command.",
+                ephemeral: true
+            });
+            return;
+        }
 
-    const query = interaction.options.getString("الاسم", true).trim();
+        const message = interaction.options.getString("message", true).trim();
+        if (!message) {
+            await interaction.reply({ content: "The message cannot be empty.", ephemeral: true });
+            return;
+        }
+
+        await interaction.reply({
+            content: message,
+            allowedMentions: { parse: [] }
+        });
+        return;
+    }
+
+    if (interaction.commandName !== "plugin") return;
+
+    const query = interaction.options.getString("name", true).trim();
     if (!query) {
-        await interaction.reply({ content: "اكتب اسم الإضافة للبحث عنها.", ephemeral: true });
+        await interaction.reply({ content: "Enter a plugin name to search.", ephemeral: true });
         return;
     }
 
     const matches = searchPlugins(query, 5);
     if (!matches.length) {
         await interaction.reply({
-            content: "ما لقيت إضافة قريبة من **" + query.slice(0, 80) + "**. جرّب الاسم الإنجليزي أو جزءاً منه.",
+            content: "No plugin found close to **" + query.slice(0, 80) + "**. Try its English name or part of it.",
             ephemeral: true
         });
         return;
