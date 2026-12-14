@@ -54,7 +54,8 @@ function makePluginCard(plugin, alternatives) {
         ? description + "\n\nنتائج قريبة: " + alternativeNames.join("، ")
         : description;
 
-    const pluginUrl = "https://esharq.org/plugins/" + encodeURIComponent(plugin.name);
+    const pluginPath = String(plugin.folder || "").split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    const pluginUrl = "https://github.com/xxm-cmyk/SaifCord/tree/main/" + pluginPath;
 
     return {
         type: 17,
