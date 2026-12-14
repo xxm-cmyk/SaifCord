@@ -32,7 +32,7 @@ export const KNOWN_ISSUES_CHANNEL_ID = "1466558228379992266";
 // SaifCord
 // The SaifCord Discord application id (also its bot user id). Its /plugin interaction
 // responses are augmented client-side with a real, per-viewer plugin toggle card.
-export const ESHARQ_BOT_USER_ID = "1528492372248236183";
+export const ESHARQ_BOT_USER_ID = "1581986150254387312";
 
 // خادم SaifCord. تُمنَح شارة «مستخدم SaifCord» لكلّ عضو فيه — والعضوية تُقرأ من مخزن
 // ديسكورد المحليّ، فلا تُنشَر قائمة أعضاء ولا تُفعَّل صلاحية مميّزة ولا يُستدعى

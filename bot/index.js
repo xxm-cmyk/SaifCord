@@ -9,7 +9,7 @@ const {
 const { searchPlugins } = require("./src/catalog");
 
 const DISCORD_TOKEN = process.env.DISCORD_TOKEN;
-const EXPECTED_BOT_ID = "1528492372248236183";
+const EXPECTED_BOT_ID = "1581986150254387312";
 const COMPONENTS_V2_FLAG = 1 << 15;
 
 if (!DISCORD_TOKEN) {
