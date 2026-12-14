@@ -21,9 +21,8 @@ function readEntry(folder) {
 }
 
 function readStringProperty(source, property) {
-    const expression = new RegExp("\\b" + property + "\\s*:\\s*([\\\"'\\x60])((?:\\\\\\\\.|(?!\\1)[\\s\\S])*)\\1");
-    const match = source.match(expression);
-    return match ? match[2].replace(/\\\\(["'\\x60])/g, "$1").trim() : "";
+    const match = source.match(new RegExp("\\b" + property + "\\s*:\\s*([\"'])(.*?)\\1"));
+    return match?.[2]?.trim() ?? "";
 }
 
 function loadPlugins() {
@@ -79,9 +78,9 @@ function loadPlugins() {
 function normalize(value) {
     return String(value ?? "")
         .normalize("NFKD")
-        .replace(/\\p{Diacritic}/gu, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .toLocaleLowerCase()
-        .replace(/[\\s_-]+/g, "");
+        .replace(/[\s_-]+/g, "");
 }
 
 function levenshtein(a, b) {
