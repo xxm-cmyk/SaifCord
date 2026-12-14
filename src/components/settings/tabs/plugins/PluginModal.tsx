@@ -105,7 +105,21 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
         plugin.name === "EsharqArabicLocale";
 
     useEffect(() => {
+        setAuthors([]);
+
         (async () => {
+            // Put the SaifCord owner first so the avatar remains visible even
+            // when a plugin has many upstream contributors.
+            if (includeSaifCordOwner) {
+                try {
+                    const owner = await UserUtils.getUser(SAIFCORD_OWNER_ID)
+                        .catch(() => makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID }));
+                    setAuthors([owner]);
+                } catch {
+                    setAuthors([makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID })]);
+                }
+            }
+
             for (const user of plugin.authors.slice(0, 6)) {
                 try {
                     const author = user.id
@@ -118,23 +132,8 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
                     continue;
                 }
             }
-
-            // SaifCord-only plugins are credited to their owner. Vencord plugins
-            // carry both SaifCord and Vencord source badges, so upstream authors
-            // stay visible and Saif is added as the SaifCord maintainer.
-            if (includeSaifCordOwner) {
-                try {
-                    const owner = await UserUtils.getUser(SAIFCORD_OWNER_ID)
-                        .catch(() => makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID }));
-                    setAuthors(a => a.some(existing => existing.id === SAIFCORD_OWNER_ID) ? a : [...a, owner]);
-                } catch {
-                    setAuthors(a => a.some(existing => existing.id === SAIFCORD_OWNER_ID)
-                        ? a
-                        : [...a, makeDummyUser({ username: "Saif", id: SAIFCORD_OWNER_ID })]);
-                }
-            }
         })();
-    }, [plugin.authors]);
+    }, [plugin.authors, includeSaifCordOwner]);
 
     function handleResetClick() {
         openWarningModal(plugin, onRestartNeeded);
@@ -199,7 +198,7 @@ export default function PluginModal({ plugin, onRestartNeeded, onClose, transiti
     }
 
     function renderMoreUsers(_label: string) {
-        const remainingAuthors = plugin.authors.slice(6);
+        const remainingAuthors = plugin.authors.slice(includeSaifCordOwner ? 5 : 6);
 
         return (
             <Tooltip text={remainingAuthors.map(u => u.name).join(", ")}>
