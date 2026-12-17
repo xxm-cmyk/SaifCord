@@ -4,6 +4,7 @@
  */
 
 import "./fixDiscordBadgePadding.css";
+import "./saifcordBadges.css";
 
 import { addMessageDecoration, removeMessageDecoration } from "@api/MessageDecorations";
 import ErrorBoundary from "@components/ErrorBoundary";
