@@ -39,7 +39,7 @@ const ALLOWED_DNS_SERVERS = new Set([
     "194.242.2.9", "2a07:e340::9"
 ]);
 
-function isValidHostname(host: unknown): host is string {
+export function isValidHostname(host: unknown): host is string {
     if (typeof host !== "string" || host.length === 0 || host.length > 253) return false;
     const labels = host.replace(/\.$/, "").split(".");
     return labels.length >= 2 && labels.every(label =>
@@ -47,6 +47,16 @@ function isValidHostname(host: unknown): host is string {
         label.length <= 63 &&
         /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
     );
+}
+
+export function isAllowedDnsRequest(host: unknown, url: unknown, fam: unknown, proto: unknown, srv: unknown): boolean {
+    if (!isValidHostname(host) || typeof url !== "string" || !ALLOWED_DOH_ENDPOINTS.has(url))
+        return false;
+    if (fam !== 4 && fam !== 6) return false;
+    if (proto !== "automatic" && proto !== "doh" && proto !== "plain_dns") return false;
+    if (typeof srv !== "string" || (srv !== "" && !ALLOWED_DNS_SERVERS.has(srv))) return false;
+    if (proto === "plain_dns" && !ALLOWED_DNS_SERVERS.has(srv)) return false;
+    return true;
 }
 
 async function readDnsPacket(response: Response): Promise<Uint8Array> {
@@ -284,14 +294,7 @@ export const resolveDNS = async (
     // This IPC bridge is callable from renderer code. Pin both network
     // destinations to the Mullvad endpoints shipped by this plugin so it
     // cannot become an arbitrary HTTP or UDP/53 proxy.
-    if (
-        !isValidHostname(host) ||
-        !ALLOWED_DOH_ENDPOINTS.has(url) ||
-        (fam !== 4 && fam !== 6) ||
-        !["automatic", "doh", "plain_dns"].includes(proto) ||
-        (proto !== "doh" && !!srv && !ALLOWED_DNS_SERVERS.has(srv)) ||
-        (proto === "plain_dns" && !ALLOWED_DNS_SERVERS.has(srv))
-    ) {
+    if (!isAllowedDnsRequest(host, url, fam, proto, srv)) {
         return {
             success: false,
             hostname: typeof host === "string" ? host.slice(0, 253) : "",
