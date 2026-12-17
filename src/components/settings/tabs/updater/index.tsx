@@ -166,7 +166,16 @@ function Updater() {
                     "Check for updates and apply them. Discord restarts only when you ask it to."
                 )}
             >
-                {isNewer ? <Newer {...commonProps} /> : <Updatable />}
+                {IS_STANDALONE && IS_DISCORD_DESKTOP
+                    ? (
+                        <Paragraph>
+                            {t(
+                                "نسخة SaifCord المستقلة تستخدم حزم .sf الموقّعة فقط. استخدم قسم «تحديث بحزمة .sf» أدناه؛ تم تعطيل محدّث ملفات ASAR العام لهذه النسخة لحماية ملفات التثبيت.",
+                                "Standalone SaifCord uses signed .sf packages only. Use the signed package section below. The generic ASAR updater is disabled for this client to protect the installation."
+                            )}
+                        </Paragraph>
+                    )
+                    : isNewer ? <Newer {...commonProps} /> : <Updatable />}
             </Card>
 
             <Card
@@ -201,27 +210,40 @@ function Updater() {
                     "Control how SaifCord updates itself."
                 )}
             >
-                <FormSwitch
-                    title={t("تحديث تلقائي", "Auto update")}
-                    description={t(
-                        "ينزّل SaifCord التحديثات ويثبّتها في الخلفية بلا سؤال. وتظهر التغييرات بعد إعادة تشغيل Discord.",
-                        "SaifCord downloads and installs updates in the background without asking. Changes appear after Discord restarts."
+                {IS_STANDALONE && IS_DISCORD_DESKTOP
+                    ? (
+                        <Paragraph color="text-subtle">
+                            {t(
+                                "التحديث التلقائي عبر حزم .sf غير متاح بعد. استخدم التحقق اليدوي من الحزمة الموقّعة لتحديث النسخة بأمان.",
+                                "Automatic delivery of signed .sf updates is not wired up yet. Use the manual signed-package flow to update safely."
+                            )}
+                        </Paragraph>
+                    )
+                    : (
+                        <>
+                            <FormSwitch
+                                title={t("تحديث تلقائي", "Auto update")}
+                                description={t(
+                                    "ينزّل SaifCord التحديثات ويثبّتها في الخلفية بلا سؤال. وتظهر التغييرات بعد إعادة تشغيل Discord.",
+                                    "SaifCord downloads and installs updates in the background without asking. Changes appear after Discord restarts."
+                                )}
+                                value={settings.autoUpdate}
+                                onChange={(v: boolean) => settings.autoUpdate = v}
+                                hideBorder
+                            />
+                            <FormSwitch
+                                value={settings.autoUpdateNotification}
+                                onChange={(v: boolean) => settings.autoUpdateNotification = v}
+                                title={t("إشعار عند اكتمال التحديث", "Notify when an update finishes")}
+                                description={t(
+                                    "يصلك إشعار حين ينتهي تنزيل تحديث SaifCord في الخلفية.",
+                                    "You get a notification when a background update finishes downloading."
+                                )}
+                                disabled={!settings.autoUpdate}
+                                hideBorder
+                            />
+                        </>
                     )}
-                    value={settings.autoUpdate}
-                    onChange={(v: boolean) => settings.autoUpdate = v}
-                    hideBorder
-                />
-                <FormSwitch
-                    value={settings.autoUpdateNotification}
-                    onChange={(v: boolean) => settings.autoUpdateNotification = v}
-                    title={t("إشعار عند اكتمال التحديث", "Notify when an update finishes")}
-                    description={t(
-                        "يصلك إشعار حين ينتهي تنزيل تحديث SaifCord في الخلفية.",
-                        "You get a notification when a background update finishes downloading."
-                    )}
-                    disabled={!settings.autoUpdate}
-                    hideBorder
-                />
             </Card>
         </SettingsTab>
     );
