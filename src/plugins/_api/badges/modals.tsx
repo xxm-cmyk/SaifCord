@@ -9,8 +9,7 @@ import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
 import { Heart } from "@components/Heart";
 import { Paragraph } from "@components/Paragraph";
-import { DonateButton, TranslateButton } from "@components/settings";
-import { ESHARQ_LOGO } from "@components/settings/esharqLogo";
+import { DonateButton } from "@components/settings";
 import { t } from "@utils/esharqI18n";
 import { Margins } from "@utils/margins";
 import { Modal, openModal } from "@webpack/common";
@@ -67,95 +66,3 @@ export function VencordDonorModal() {
     ));
 }
 
-export function EquicordDonorModal() {
-    openModal(props => (
-        <ErrorBoundary noop onError={() => {
-            props.onClose();
-            VencordNative.native.openExternal("https://ko-fi.com/loststr");
-        }}>
-            <Modal
-                {...props}
-                title={
-                    <Heading
-                        tag="h2"
-                        style={{
-                            width: "100%",
-                            textAlign: "center",
-                            margin: 0
-                        }}
-                    >
-                        <Flex justifyContent="center" alignItems="center" gap="0.5em">
-                            <Heart />{t("داعم SaifCord", "SaifCord Supporter")}</Flex>
-                    </Heading>
-                }
-            >
-                <div>
-                    <Flex justifyContent="center">
-                        <img
-                            role="presentation"
-                            src={ESHARQ_LOGO}
-                            alt=""
-                            width={96}
-                            height={96}
-                            style={{ margin: "auto" }}
-                        />
-                    </Flex>
-                    <div style={{ padding: "1em" }}>
-                        <Paragraph>{t("هذه الشارة ميزة خاصّة بداعمي SaifCord (وليست إيكوكورد أو فينكورد).", "This badge is a special perk for SaifCord supporters (not Equicord or Vencord).")}</Paragraph>
-                        <Paragraph className={Margins.top20}>{t("يُرجى التفكير في دعم تطوير SaifCord بأن تصبح داعماً. سيعني ذلك الكثير! :3", "Please consider supporting the development of SaifCord by becoming a supporter. It would mean a lot! :3")}</Paragraph>
-                    </div>
-                </div>
-                <div>
-                    <Flex justifyContent="center" style={{ width: "100%" }}>
-                        <DonateButton equicord={true} />
-                    </Flex>
-                </div>
-            </Modal>
-        </ErrorBoundary >
-    ));
-}
-
-export function EquicordTranslatorModal() {
-    openModal(props => (
-        <ErrorBoundary noop onError={() => {
-            props.onClose();
-        }}>
-            <Modal
-                {...props}
-                title={
-                    <Heading
-                        tag="h2"
-                        style={{
-                            width: "100%",
-                            textAlign: "center",
-                            margin: 0
-                        }}
-                    >
-                        <Flex justifyContent="center" alignItems="center" gap="0.5em">{t("مترجم Equicord", "Equicord Translator")}</Flex>
-                    </Heading>
-                }
-            >
-                <div>
-                    <Flex>
-                        <img
-                            className="vc-translate-modal-icon"
-                            role="presentation"
-                            src="https://badge.equicord.org/translator.png"
-                            alt=""
-                        />
-                    </Flex>
-                    <div className="vc-translate-modal-paragraph">
-                        <Paragraph>
-                            Awarded to contributors who expand Equicord’s language support by translating content for the community.
-                        </Paragraph>
-                    </div>
-                </div>
-                <div>
-                    <Flex justifyContent="center" style={{ width: "100%" }}>
-                        <TranslateButton />
-                    </Flex>
-                </div>
-            </Modal>
-        </ErrorBoundary>
-    ));
-}
