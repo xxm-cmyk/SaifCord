@@ -56,7 +56,7 @@ export default function SfPackageUpdater() {
             if (!result.ok) throw new Error(result.error?.message ?? "Package verification failed.");
             if (!result.value) {
                 setPackageInfo(null);
-                setStatus("");
+                setStatus(t("SaifCord محدّث بالفعل. الحزمة تطابق البناء المثبّت.", "SaifCord is already up to date. The package matches the installed build."));
                 return;
             }
 
