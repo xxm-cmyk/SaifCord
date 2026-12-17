@@ -15,6 +15,7 @@ on:
             - main
         paths:
             - installer/install.mjs
+            - installer/WindowsApp/**
             - scripts/saudicord/asar.mjs
             - scripts/saudicord/installerSelfTest.mjs
             - .github/workflows/windows-installer-test.yml
