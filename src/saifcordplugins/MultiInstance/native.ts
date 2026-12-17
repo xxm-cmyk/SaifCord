@@ -80,7 +80,7 @@ export async function openInstance(_event: IpcMainInvokeEvent, name: unknown) {
     win.webContents.on("will-navigate", (event, url) => {
         try {
             const parsed = new URL(url);
-            const isDiscordHost = /(^|\.)discord\.com$/i.test(parsed.hostname);
+            const isDiscordHost = /(^|\.)discord\.com$/i.test(parsed.hostname) && !parsed.port && !parsed.username && !parsed.password;
             if (parsed.protocol !== "https:" || !isDiscordHost) {
                 event.preventDefault();
                 if (parsed.protocol === "https:" || parsed.protocol === "http:")
