@@ -74,7 +74,7 @@ export async function request(
     }
 
     if (parsed.protocol !== "https:") return { status: -1, body: "https وحده مسموح" };
-    if (!ALLOWED_HOSTS.has(parsed.hostname) || parsed.username || parsed.password)
+    if (!ALLOWED_HOSTS.has(parsed.hostname) || parsed.username || parsed.password || parsed.port)
         return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}` };
 
     const safeHeaders: Record<string, string> = {};
