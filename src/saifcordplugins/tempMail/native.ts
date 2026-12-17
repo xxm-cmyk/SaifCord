@@ -79,7 +79,7 @@ export async function request(
 
     if (parsed.protocol !== "https:") return { status: -1, body: "https وحده مسموح" };
     if (parsed.hostname !== ALLOWED_HOST || parsed.username || parsed.password)
-        return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}`;
+        return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}` };
     if (!["GET", "POST", "DELETE"].includes(method)) return { status: -1, body: `طريقة غير مسموحة: ${method}` };
 
     if (body !== undefined && body.length > MAX_BODY) return { status: -1, body: "حجم الطلب يتجاوز الحد المسموح" };
