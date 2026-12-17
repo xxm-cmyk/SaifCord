@@ -1,0 +1,33 @@
+/*
+ * SaifCord team badge presentation.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+.saifcord-tier-badge {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: transform 140ms ease;
+}
+
+.saifcord-tier-badge:hover {
+    transform: scale(1.14);
+}
+
+.saifcord-tier-badge img,
+.saifcord-tier-chat-badge img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: contain;
+}
+
+.saifcord-tier-chat-badge {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    margin: 0 2px;
+    vertical-align: middle;
+}
