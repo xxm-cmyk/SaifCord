@@ -20,6 +20,69 @@ const TIMEOUT_DEF = 5000;
 const MAX_PRELOAD_HOSTS = 100;
 const TIMEOUT_MIN = 1000;
 const TIMEOUT_MAX = 15000;
+
+const ALLOWED_DOH_ENDPOINTS = new Set([
+    "https://dns.mullvad.net/dns-query",
+    "https://adblock.dns.mullvad.net/dns-query",
+    "https://base.dns.mullvad.net/dns-query",
+    "https://extended.dns.mullvad.net/dns-query",
+    "https://family.dns.mullvad.net/dns-query",
+    "https://all.dns.mullvad.net/dns-query"
+]);
+
+const ALLOWED_DNS_SERVERS = new Set([
+    "194.242.2.2", "2a07:e340::2",
+    "194.242.2.3", "2a07:e340::3",
+    "194.242.2.4", "2a07:e340::4",
+    "194.242.2.5", "2a07:e340::5",
+    "194.242.2.6", "2a07:e340::6",
+    "194.242.2.9", "2a07:e340::9"
+]);
+
+function isValidHostname(host: unknown): host is string {
+    if (typeof host !== "string" || host.length === 0 || host.length > 253) return false;
+    const labels = host.replace(/\\.$/, "").split(".");
+    return labels.length >= 2 && labels.every(label =>
+        label.length > 0 &&
+        label.length <= 63 &&
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
+    );
+}
+
+async function readDnsPacket(response: Response): Promise<Uint8Array> {
+    const contentLength = response.headers.get("content-length");
+    if (contentLength !== null && Number(contentLength) > 4096)
+        throw new Error("dns response exceeds size limit");
+
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("dns response body is empty");
+
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value) continue;
+            size += value.byteLength;
+            if (size > 4096) {
+                await reader.cancel();
+                throw new Error("dns response exceeds size limit");
+            }
+            chunks.push(value);
+        }
+    } finally {
+        reader.releaseLock();
+    }
+
+    const packet = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+        packet.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return packet;
+}
 const clampTimeout = (ms: number) =>
     Number.isFinite(ms) ? Math.max(TIMEOUT_MIN, Math.min(ms, TIMEOUT_MAX)) : TIMEOUT_DEF;
 const DNS_HDR_LEN = 12;
@@ -157,7 +220,7 @@ const dohQuery = async (host: string, url: string, fam: DnsFamily, ms: number): 
             signal: ctrl.signal
         });
         if (!r.ok) throw new Error(`dns http status ${r.status}`);
-        const addrs = parseResponse(new Uint8Array(await r.arrayBuffer()), fam);
+        const addrs = parseResponse(await readDnsPacket(r), fam);
         return {
             success: addrs.length > 0,
             hostname: host,
@@ -217,6 +280,29 @@ export const resolveDNS = async (
     srv = ""
 ) => {
     ms = clampTimeout(ms);
+
+    // This IPC bridge is callable from renderer code. Pin both network
+    // destinations to the Mullvad endpoints shipped by this plugin so it
+    // cannot become an arbitrary HTTP or UDP/53 proxy.
+    if (
+        !isValidHostname(host) ||
+        !ALLOWED_DOH_ENDPOINTS.has(url) ||
+        (fam !== 4 && fam !== 6) ||
+        !["automatic", "doh", "plain_dns"].includes(proto) ||
+        (proto !== "doh" && !!srv && !ALLOWED_DNS_SERVERS.has(srv)) ||
+        (proto === "plain_dns" && !ALLOWED_DNS_SERVERS.has(srv))
+    ) {
+        return {
+            success: false,
+            hostname: typeof host === "string" ? host.slice(0, 253) : "",
+            endpoint: typeof url === "string" ? url.slice(0, 256) : "",
+            family: fam === 6 ? 6 : 4,
+            addresses: [],
+            protocol: proto === "plain_dns" ? "plain_dns" : "doh",
+            error: "invalid or disallowed DNS request"
+        };
+    }
+
     if (proto === "plain_dns") return udpQuery(host, url, srv, fam, ms);
     const rDoh = await dohQuery(host, url, fam, ms);
     if (rDoh.success || proto === "doh" || !srv) return rDoh;
@@ -237,7 +323,10 @@ export const preloadDNS = async (
     proto: ResolveProtocol = "automatic",
     srv = ""
 ) => {
-    const res = await Promise.all(hosts.slice(0, MAX_PRELOAD_HOSTS).map(async h => {
+    if (!Array.isArray(hosts)) return {};
+
+    const safeHosts = hosts.filter(isValidHostname).slice(0, MAX_PRELOAD_HOSTS);
+    const res = await Promise.all(safeHosts.map(async h => {
         const r = await resolveDNS(event, h, url, fam, ms, proto, srv);
         return [h, r.addresses] as const;
     }));
