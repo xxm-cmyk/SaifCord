@@ -33,3 +33,19 @@ jobs:
 
             - name: Test install, interrupted recovery, repair, and uninstall
               run: node scripts/saudicord/installerSelfTest.mjs
+
+            - name: Verify atomic updater replacement with an existing rollback file
+              shell: pwsh
+              run: |
+                  $root = Join-Path $env:RUNNER_TEMP "saifcord-atomic-replace"
+                  New-Item -ItemType Directory -Force -Path $root | Out-Null
+                  $target = Join-Path $root "saifcord.asar"
+                  $stage = Join-Path $root "saifcord.asar.stage"
+                  $backup = Join-Path $root "saifcord.asar.previous"
+                  Set-Content -NoNewline -Path $target -Value "current"
+                  Set-Content -NoNewline -Path $stage -Value "next"
+                  Set-Content -NoNewline -Path $backup -Value "stale-backup"
+                  [IO.File]::Replace($stage, $target, $backup, $true)
+                  if ((Get-Content -Raw $target) -ne "next") { throw "Atomic replace did not install the staged payload." }
+                  if ((Get-Content -Raw $backup) -ne "current") { throw "Atomic replace did not preserve the current payload as rollback." }
+                  if (Test-Path $stage) { throw "Atomic replace left the staged payload behind." }
