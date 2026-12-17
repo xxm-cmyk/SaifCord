@@ -45,7 +45,15 @@ interface PendingPackage {
 let pendingPackage: PendingPackage | null = null;
 
 function getPackageDirectory() {
-    return join(app.getPath("appData"), "SaifCord");
+    // Keep this derivation identical to installer/install.mjs. The installer
+    // stores one payload per Discord resources directory, not in the SaifCord
+    // root, so updates must target the active client only.
+    const payloadKey = createHash("sha256")
+        .update(process.resourcesPath.toLowerCase())
+        .digest("hex")
+        .slice(0, 16);
+
+    return join(app.getPath("appData"), "SaifCord", "clients", payloadKey);
 }
 
 function validateManifest(value: unknown, payload: Buffer): SfManifest {
@@ -190,7 +198,7 @@ $backup = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(
 $exe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(executablePath)}"))
 $log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(logPath)}"))
 $expectedHash = "${expectedHash}"
-$processNames = @("Discord", "DiscordPTB", "DiscordCanary", "SaifCord")
+$targetProcessName = [IO.Path]::GetFileNameWithoutExtension($exe)
 $deadline = (Get-Date).AddMinutes(2)
 
 function Write-UpdateLog([string]$message) {
@@ -199,9 +207,11 @@ function Write-UpdateLog([string]$message) {
 
 try {
     Write-UpdateLog "Waiting for SaifCord to exit."
-    while (Get-Process -Name $processNames -ErrorAction SilentlyContinue) {
+    while (@(Get-Process -Name $targetProcessName -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and [string]::Equals($_.Path, $exe, [StringComparison]::OrdinalIgnoreCase)
+    }).Count -gt 0) {
         if ((Get-Date) -gt $deadline) {
-            throw "Discord is still running. Close all Discord branches and retry."
+            throw "The selected SaifCord client is still running. Close that client and retry."
         }
         Start-Sleep -Milliseconds 400
     }
