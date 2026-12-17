@@ -7,12 +7,13 @@ import { spawn } from "child_process";
 import { createHash, createPublicKey, randomUUID, verify } from "crypto";
 import { app, dialog, ipcMain } from "electron";
 import { mkdir, readFile, writeFile } from "fs/promises";
-import { fetchBuffer, fetchJson } from "@main/utils/http";
-import { VENCORD_USER_AGENT } from "@shared/vencordUserAgent";
-import gitHash from "~git-hash";
 import { join } from "path";
 
+import { fetchBuffer, fetchJson } from "@main/utils/http";
 import { IpcEvents } from "@shared/IpcEvents";
+import { VENCORD_USER_AGENT } from "@shared/vencordUserAgent";
+
+import gitHash from "~git-hash";
 
 import { serializeErrors } from "./common";
 
@@ -46,6 +47,14 @@ interface PendingPackage {
 }
 
 let pendingPackage: PendingPackage | null = null;
+
+function sameCommit(a: string, b: string): boolean {
+    const x = a.trim().toLowerCase();
+    const y = b.trim().toLowerCase();
+    if (!/^[0-9a-f]{7,40}$/.test(x) || !/^[0-9a-f]{7,40}$/.test(y)) return false;
+    const length = Math.min(x.length, y.length);
+    return x.slice(0, length) === y.slice(0, length);
+}
 
 function getPackageDirectory() {
     // Keep this derivation identical to installer/install.mjs. The installer
