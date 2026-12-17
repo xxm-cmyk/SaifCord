@@ -560,7 +560,7 @@ export async function locateVcClient(_event: IpcMainInvokeEvent) {
     const result = await dialog.showOpenDialog({
         title: "VCClient",
         properties: ["openFile"],
-        filters: process.platform === "win32" ? [{ name: "VCClient", extensions: ["exe", "bat"] }] : []
+        filters: process.platform === "win32" ? [{ name: "VCClient executable", extensions: ["exe"] }] : []
     });
     if (result.canceled || result.filePaths.length === 0) return { path: null };
 
@@ -571,7 +571,9 @@ export async function locateVcClient(_event: IpcMainInvokeEvent) {
 
 export function openVcClient(_event: IpcMainInvokeEvent) {
     const path = readToolsState().vcClientPath;
-    if (path === undefined || !existsSync(path)) throw new Error("VCClient was not found at the saved path");
+    if (path === undefined || !existsSync(path) || basename(path).toLowerCase().endsWith(".exe") === false)
+        throw new Error("A valid VCClient .exe was not found at the saved path");
+    if (!statSync(path).isFile()) throw new Error("The saved VCClient path is not a file");
     const child = spawn(path, [], { cwd: join(path, ".."), detached: true, stdio: "ignore" });
     child.unref();
     return { ok: true };
