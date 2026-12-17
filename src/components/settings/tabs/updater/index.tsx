@@ -161,10 +161,15 @@ function Updater() {
             <Card
                 index={2}
                 title={t("أدوات التحكّم", "Update controls")}
-                subtitle={t(
-                    "افحص التحديثات وطبّقها. لا يُعاد تشغيل ديسكورد إلّا حين تطلب ذلك.",
-                    "Check for updates and apply them. Discord restarts only when you ask it to."
-                )}
+                subtitle={IS_STANDALONE && IS_DISCORD_DESKTOP
+                    ? t(
+                        "افحص آخر حزمة موقّعة ونزّلها ثم طبّقها. سيُعاد تشغيل Discord أثناء تثبيت الحزمة.",
+                        "Check for and download the latest signed package, then apply it. Discord restarts while the package is installed."
+                    )
+                    : t(
+                        "افحص التحديثات وطبّقها. لا يُعاد تشغيل ديسكورد إلّا حين تطلب ذلك.",
+                        "Check for updates and apply them. Discord restarts only when you ask it to."
+                    )}
             >
                 {IS_STANDALONE && IS_DISCORD_DESKTOP
                     ? (
