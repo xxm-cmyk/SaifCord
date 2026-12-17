@@ -88,8 +88,8 @@ export default function SfPackageUpdater() {
         <Flex flexDirection="column" gap="0.75em">
             <Paragraph>
                 {t(
-                    "اختر ملف .sf صادرًا عن SaifCord. يتحقق التطبيق من توقيع Ed25519 وبصمة SHA-256 قبل استبدال حمولة SaifCord المستقلة. لا يحدّث هذا Discord الأصلي أو قوقعة Equibop.",
-                    "Choose an official SaifCord .sf file. The app verifies its Ed25519 signature and SHA-256 before replacing the standalone SaifCord payload. This does not update Discord itself or the Equibop shell."
+                    "افحص آخر إصدار رسمي أو اختر ملف .sf من SaifCord. يتحقق التطبيق من توقيع Ed25519 وبصمة SHA-256 قبل استبدال حمولة SaifCord المستقلة. لا يحدّث هذا Discord الأصلي أو قوقعة Equibop.",
+                    "Check the latest official release or choose a SaifCord .sf file. The app verifies its Ed25519 signature and SHA-256 before replacing the standalone SaifCord payload. This does not update Discord itself or the Equibop shell."
                 )}
             </Paragraph>
             <Button variant="primary" disabled={busy} onClick={downloadLatestPackage}>
