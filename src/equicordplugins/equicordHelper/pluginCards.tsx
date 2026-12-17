@@ -14,7 +14,7 @@ import { AddonCard } from "@components/settings";
 import { ExcludedReasons, PluginDependencyList } from "@components/settings/tabs/plugins";
 import { PluginCard } from "@components/settings/tabs/plugins/PluginCard";
 import { TooltipContainer } from "@components/TooltipContainer";
-import { EQUIBOT_USER_ID, ESHARQ_BOT_USER_ID } from "@utils/constants";
+import { EQUIBOT_USER_ID, SAIFCORD_BOT_USER_ID } from "@utils/constants";
 import { t } from "@utils/esharqI18n";
 import { isEquicordGuild, isEquicordSupport } from "@utils/misc";
 import { Message } from "@vencord/discord-types";
@@ -23,21 +23,51 @@ import { JSX } from "react";
 
 import plugins, { ExcludedPlugins } from "~plugins";
 
-// Plugin-page URLs whose /plugins/<name> path we resolve to a local plugin. Esharq's own
-// site is accepted alongside the upstream ones so our /plugin bot cards are augmented too.
+// Only trusted upstream plugin pages and SaifCord's own GitHub catalog are
+// recognized. The retired Esharq site is intentionally no longer linked.
 const PLUGIN_URL_PREFIXES = [
-    "https://esharq.org/plugins/",
     "https://equicord.org/plugins/",
     "https://vencord.dev/plugins/",
 ];
-const isPluginPageUrl = (url: string | undefined | null): url is string =>
-    !!url && PLUGIN_URL_PREFIXES.some(p => url.startsWith(p));
 
-// Apps whose messages we augment with a live, per-viewer plugin toggle card.
-const PLUGIN_CARD_BOT_IDS = [ESHARQ_BOT_USER_ID, EQUIBOT_USER_ID];
+function getPluginNameFromUrl(url: string | undefined | null): string | null {
+    if (!url) return null;
+
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== "https:") return null;
+
+        const segments = parsed.pathname.split("/").filter(Boolean);
+        if (PLUGIN_URL_PREFIXES.some(prefix => url.startsWith(prefix))) {
+            return segments[1] ? decodeURIComponent(segments[1]) : null;
+        }
+
+        if (
+            parsed.hostname === "github.com" &&
+            segments[0] === "xxm-cmyk" &&
+            segments[1] === "SaifCord" &&
+            segments[2] === "tree" &&
+            segments[3] === "main" &&
+            segments[4] === "src" &&
+            ["plugins", "equicordplugins", "saifcordplugins", "userplugins"].includes(segments[5])
+        ) {
+            return segments[6] ? decodeURIComponent(segments[6]) : null;
+        }
+    } catch {
+        return null;
+    }
+
+    return null;
+}
+
+const isPluginPageUrl = (url: string | undefined | null): url is string =>
+    getPluginNameFromUrl(url) !== null;
+
+// SaifCord and Equicord bot cards are augmented with a live, per-viewer toggle.
+const PLUGIN_CARD_BOT_IDS = [SAIFCORD_BOT_USER_ID, EQUIBOT_USER_ID];
 
 export function ChatPluginCard({ url, description }: { url: string, description: string; }) {
-    const pluginNameFromUrl = new URL(url).pathname.split("/")[2];
+    const pluginNameFromUrl = getPluginNameFromUrl(url);
 
     const actualPluginName = Object.keys(plugins).find(name =>
         name.toLowerCase() === pluginNameFromUrl?.toLowerCase()
@@ -133,7 +163,7 @@ export const PluginCards = ErrorBoundary.wrap(function PluginCards({ message }: 
         const isEquicord = isEquicordGuild(message.channel_id) && isEquicordSupport(message.author.id);
         if (!isEquicord) return;
 
-        const pluginNameFromUrl = new URL(embed.url).pathname.split("/")[2];
+        const pluginNameFromUrl = getPluginNameFromUrl(embed.url);
         const actualPluginName = Object.keys(plugins).find(name =>
             name.toLowerCase() === pluginNameFromUrl?.toLowerCase()
         );
@@ -157,7 +187,7 @@ export const PluginCards = ErrorBoundary.wrap(function PluginCards({ message }: 
         const description = components[1]?.content;
         const pluginUrl = components.find((c: any) => c?.components)?.components[0]?.url;
         if (isPluginPageUrl(pluginUrl)) {
-            const pluginNameFromUrl = new URL(pluginUrl).pathname.split("/")[2];
+            const pluginNameFromUrl = getPluginNameFromUrl(pluginUrl);
             const actualPluginName = Object.keys(plugins).find(name =>
                 name.toLowerCase() === pluginNameFromUrl?.toLowerCase()
             );
