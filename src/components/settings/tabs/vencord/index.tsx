@@ -219,30 +219,6 @@ function EquicordSettings() {
                 </SpecialCard>
             )}
 
-            {(isAnyPluginDev(user?.id) || isSaudiCordUser(user?.id)) && (
-                <SpecialCard
-                    title={t("المساهمات", "Contributions")}
-                    subtitle={t("شكراً لمساهمتك!", "Thank you for contributing!")}
-                    description={t(
-                        "بفضل مساهمتك في SaifCord، حصلت على شارة مميزة!",
-                        "As a contributor to SaifCord, you earned a special badge!"
-                    )}
-                    cardImage={ESHARQ_LOGO}
-                    backgroundColor="#EDCC87"
-                >
-                    <Button
-                        variant="none"
-                        size="medium"
-                        type="button"
-                        onClick={() => openContributorModal(user)}
-                        className="vc-contrib-button"
-                    >
-                        <GithubIcon aria-hidden fill="currentColor" className={"vc-contrib-github"} />
-                        {t("عرض مساهماتك", "View your contributions")}
-                    </Button>
-                </SpecialCard>
-            )}
-
             <Card
                 index={1}
                 title={t("إجراءات سريعة", "Quick Actions")}
