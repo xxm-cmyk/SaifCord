@@ -64,7 +64,8 @@ export async function importSettings(data: string, type: BackupType = "all", clo
     try {
         var parsed = JSON.parse(data);
     } catch (err) {
-        console.log(data);
+        // Never write the backup contents to logs: malformed files may still
+        // contain valid credentials or other private settings.
         throw new Error("Failed to parse JSON: " + String(err));
     }
 
