@@ -26,6 +26,37 @@ const ALLOWED_HEADERS = new Set(["content-type", "authorization"]);
 const MAX_BODY = 2 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 
+async function readLimitedText(response: Response): Promise<string> {
+    const reader = response.body?.getReader();
+    if (!reader) return "";
+
+    const decoder = new TextDecoder();
+    let text = "";
+    let received = 0;
+
+    try {
+        while (received < MAX_BODY) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value) continue;
+
+            const remaining = MAX_BODY - received;
+            const chunk = value.subarray(0, remaining);
+            received += chunk.byteLength;
+            text += decoder.decode(chunk, { stream: true });
+
+            if (value.byteLength > remaining) {
+                await reader.cancel();
+                break;
+            }
+        }
+
+        return text + decoder.decode();
+    } finally {
+        reader.releaseLock();
+    }
+}
+
 export interface MailResult {
     /** `-1` تعني فشلاً قبل الشبكة؛ وما عداها رمز حالة حقيقيّ. */
     status: number;
@@ -47,8 +78,11 @@ export async function request(
     }
 
     if (parsed.protocol !== "https:") return { status: -1, body: "https وحده مسموح" };
-    if (parsed.hostname !== ALLOWED_HOST) return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}` };
+    if (parsed.hostname !== ALLOWED_HOST || parsed.username || parsed.password)
+        return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}`;
     if (!["GET", "POST", "DELETE"].includes(method)) return { status: -1, body: `طريقة غير مسموحة: ${method}` };
+
+    if (body !== undefined && body.length > MAX_BODY) return { status: -1, body: "حجم الطلب يتجاوز الحد المسموح" };
 
     const safeHeaders: Record<string, string> = {};
     for (const [key, value] of Object.entries(headers)) {
@@ -58,9 +92,9 @@ export async function request(
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
     try {
-        const res = await fetch(parsed.href, { method, headers: safeHeaders, body, signal: abort.signal });
-        const text = await res.text();
-        return { status: res.status, body: text.length > MAX_BODY ? text.slice(0, MAX_BODY) : text };
+        const res = await fetch(parsed.href, { method, headers: safeHeaders, body, signal: abort.signal, redirect: "error" });
+        const responseBody = await readLimitedText(res);
+        return { status: res.status, body: responseBody };
     } catch (e) {
         return { status: -1, body: String(e) };
     } finally {
