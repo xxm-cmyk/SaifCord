@@ -34,6 +34,7 @@ type DonorBadge = { tooltip: string; badge: string; };
 
 let DonorBadges: Record<string, DonorBadge[]> = {};
 let SaifCordBadges: Record<string, SaifCordBadgeEntry> = {};
+let intervalId: ReturnType<typeof setInterval>;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -56,32 +57,42 @@ async function loadJson(url: string, noCache = false): Promise<unknown> {
 
 function parseDonorBadges(value: unknown): Record<string, DonorBadge[]> {
     if (!isRecord(value)) return {};
-    return Object.fromEntries(Object.entries(value)
-        .filter(([userId, entries]) => /^\d{17,20}$/.test(userId) && Array.isArray(entries))
-        .map(([userId, entries]) => [userId, entries.filter((entry): entry is DonorBadge =>
+
+    const result: Record<string, DonorBadge[]> = {};
+    for (const [userId, rawEntries] of Object.entries(value)) {
+        if (!/^\d{17,20}$/.test(userId) || !Array.isArray(rawEntries)) continue;
+
+        result[userId] = (rawEntries as unknown[]).filter((entry): entry is DonorBadge =>
             isRecord(entry) &&
             typeof entry.tooltip === "string" &&
             typeof entry.badge === "string" &&
             /^https:\/\//i.test(entry.badge)
-        )]));
+        );
+    }
+    return result;
 }
 
 function parseSaifCordBadges(value: unknown): Record<string, SaifCordBadgeEntry> {
     if (!isRecord(value) || !isRecord(value.badges)) return {};
 
-    return Object.fromEntries(Object.entries(value.badges)
-        .filter(([folder, entries]) =>
-            /^[a-z0-9 _-]+$/i.test(folder) && isRecord(entries)
-        )
-        .map(([folder, entries]) => [folder, Object.fromEntries(
-            Object.entries(entries)
-                .filter(([userId, label]) =>
-                    /^\d{17,20}$/.test(userId) &&
-                    isRecord(label) &&
-                    typeof label.ar === "string" &&
-                    typeof label.en === "string"
-                )
-        )]));
+    const result: Record<string, SaifCordBadgeEntry> = {};
+    for (const [folder, rawEntries] of Object.entries(value.badges)) {
+        if (!/^[a-z0-9 _-]+$/i.test(folder) || !isRecord(rawEntries)) continue;
+
+        const entries: SaifCordBadgeEntry = {};
+        for (const [userId, label] of Object.entries(rawEntries)) {
+            if (
+                /^\d{17,20}$/.test(userId) &&
+                isRecord(label) &&
+                typeof label.ar === "string" &&
+                typeof label.en === "string"
+            ) {
+                entries[userId] = { ar: label.ar, en: label.en };
+            }
+        }
+        result[folder] = entries;
+    }
+    return result;
 }
 
 async function loadAllBadges(noCache = false) {
@@ -307,7 +318,7 @@ export default definePlugin({
         } satisfies ProfileBadge));
     },
 
-    getEquicordDonorBadges(_userId: string) {
+    getEquicordDonorBadges(_userId: string): ProfileBadge[] {
         return [];
     },
 
