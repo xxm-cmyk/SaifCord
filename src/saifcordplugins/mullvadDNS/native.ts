@@ -1,4 +1,5 @@
 import { Resolver } from "dns";
+import { isIP } from "net";
 
 export type DnsFamily = 4 | 6;
 export type ResolveProtocol = "automatic" | "doh" | "plain_dns";
@@ -41,6 +42,7 @@ const ALLOWED_DNS_SERVERS = new Set([
 
 export function isValidHostname(host: unknown): host is string {
     if (typeof host !== "string" || host.length === 0 || host.length > 253) return false;
+    if (isIP(host.replace(/\.$/, "")) !== 0) return false;
     const labels = host.replace(/\.$/, "").split(".");
     return labels.length >= 2 && labels.every(label =>
         label.length > 0 &&
