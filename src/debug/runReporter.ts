@@ -20,6 +20,29 @@ async function runReporter() {
         ReporterLogger.log("Starting test...");
 
         const { promise: loadLazyChunksDone, resolve: loadLazyChunksDoneResolve } = Promise.withResolvers<void>();
+        let loadPromise: Promise<void> | undefined;
+
+        // Both the patched entry point and the fallback share one promise, so a
+        // late hook cannot start a second scan or race the reporter.
+        const startLoading = () => {
+            if (loadPromise) return loadPromise;
+
+            loadPromise = loadLazyChunks().then(
+                () => loadLazyChunksDoneResolve(),
+                error => {
+                    ReporterLogger.log("A fatal error occurred:", error);
+                    loadLazyChunksDoneResolve();
+                }
+            );
+            return loadPromise;
+        };
+
+        // The main patch for starting the reporter chunk loading
+        addPatch({
+            find: '"Could not find app-mount"',
+            replacement: {
+                match: /"Could not find app-mount"/,
+                replace: "(Vencord.Webpack._initReporter(),        const { promise: loadLazyChunksDone, resolve: loadLazyChunksDoneResolve } = Promise.withResolvers<void>();
 
         // The main patch for starting the reporter chunk loading
         addPatch({
@@ -36,7 +59,25 @@ async function runReporter() {
             loadLazyChunks().then(loadLazyChunksDoneResolve);
         };
 
+        await loadLazyChunksDone;)"
+            }
+        }, "Equicord Reporter");
+
+        // initReporter is called in the patched entry point of Discord
+        // @ts-expect-error
+        Vencord.Webpack._initReporter = startLoading;
+
+        // Discord can change this internal entry-point string. Never leave the
+        // scheduled reporter waiting forever if the patch no longer matches.
+        const fallbackTimer = setTimeout(() => {
+            if (!loadPromise) {
+                ReporterLogger.warn("Reporter entry-point hook did not fire; starting the chunk scan directly.");
+                void startLoading();
+            }
+        }, 30_000);
+
         await loadLazyChunksDone;
+        clearTimeout(fallbackTimer);
 
         // Manually require all modules to make sure all lazily required modules are patched
         for (const moduleId of Object.keys(Webpack.wreq.m)) {
