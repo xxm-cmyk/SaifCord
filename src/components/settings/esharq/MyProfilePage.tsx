@@ -16,7 +16,7 @@ import {
     type OfficialGroup, onOfficialChange, selectedOfficialBadges, toggleOfficial
 } from "@saifcordplugins/myBadges/officialBadges";
 import { t } from "@utils/esharqI18n";
-import { useEffect, useMemo, useReducer, UserStore } from "@webpack/common";
+import { useEffect, useMemo, useReducer, useState, UserStore } from "@webpack/common";
 
 import { Card, NoticeStrip } from "./Card";
 import { stagger } from "./motion";
@@ -73,7 +73,7 @@ function LocalIdentityFields({ real }: { real: { name: string; tag: string; }; }
 }
 
 function OfficialBadgePicker() {
-    const [group, setGroup] = useReducer((_old: OfficialGroup, next: OfficialGroup) => next, "nitro");
+    const [group, setGroup] = useState<OfficialGroup>("nitro");
     const [, bump] = useReducer((n: number) => n + 1, 0);
     useEffect(() => onOfficialChange(bump), []);
 
