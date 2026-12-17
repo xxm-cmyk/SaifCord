@@ -1,0 +1,35 @@
+name: Windows Installer Regression
+
+on:
+    push:
+        branches:
+            - main
+        paths:
+            - installer/install.mjs
+            - scripts/saudicord/asar.mjs
+            - scripts/saudicord/installerSelfTest.mjs
+            - .github/workflows/windows-installer-test.yml
+    pull_request:
+        branches:
+            - main
+        paths:
+            - installer/install.mjs
+            - scripts/saudicord/asar.mjs
+            - scripts/saudicord/installerSelfTest.mjs
+            - .github/workflows/windows-installer-test.yml
+
+jobs:
+    WindowsInstaller:
+        name: Windows installer recovery test
+        runs-on: windows-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Use Node.js 24
+              uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+
+            - name: Test install, interrupted recovery, repair, and uninstall
+              run: node scripts/saudicord/installerSelfTest.mjs
