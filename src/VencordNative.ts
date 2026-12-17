@@ -58,6 +58,9 @@ export default {
         pickSfPackage: () => invoke<IpcRes<{
             version: string; commit: string; size: number; sha256: string;
         } | null>>(IpcEvents.SAIFCORD_SF_PICK),
+        downloadLatestSfPackage: () => invoke<IpcRes<{
+            version: string; commit: string; size: number; sha256: string;
+        } | null>>(IpcEvents.SAIFCORD_SF_DOWNLOAD),
         applySfPackage: () => invoke<IpcRes<boolean>>(IpcEvents.SAIFCORD_SF_APPLY),
     },
 
