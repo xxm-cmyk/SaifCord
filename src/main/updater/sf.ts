@@ -7,6 +7,9 @@ import { spawn } from "child_process";
 import { createHash, createPublicKey, randomUUID, verify } from "crypto";
 import { app, dialog, ipcMain } from "electron";
 import { mkdir, readFile, writeFile } from "fs/promises";
+import { fetchBuffer, fetchJson } from "@main/utils/http";
+import { VENCORD_USER_AGENT } from "@shared/vencordUserAgent";
+import gitHash from "~git-hash";
 import { join } from "path";
 
 import { IpcEvents } from "@shared/IpcEvents";
@@ -89,29 +92,7 @@ function validateManifest(value: unknown, payload: Buffer): SfManifest {
     return manifest as SfManifest;
 }
 
-async function pickAndVerifyPackage() {
-    pendingPackage = null;
-    if (!IS_STANDALONE || !IS_DISCORD_DESKTOP) {
-        throw new Error("تحديثات .sf متاحة فقط لنسخة SaifCord المستقلة على Discord Desktop.");
-    }
-
-    const selection = await dialog.showOpenDialog({
-        title: "اختر حزمة تحديث SaifCord",
-        properties: ["openFile"],
-        filters: [{ name: "SaifCord Update Package", extensions: ["sf"] }]
-    });
-
-    if (selection.canceled || !selection.filePaths[0]) {
-        pendingPackage = null;
-        return null;
-    }
-
-    const selectedPath = selection.filePaths[0];
-    if (!selectedPath.toLowerCase().endsWith(".sf")) {
-        throw new Error("اختر ملفًا بامتداد .sf فقط.");
-    }
-
-    const file = await readFile(selectedPath);
+async function verifyAndStagePackage(file: Buffer) {
     if (file.length < 12 + SIGNATURE_BYTES || file.length > MAX_PACKAGE_BYTES) {
         throw new Error("حجم ملف .sf خارج النطاق المسموح.");
     }
@@ -144,6 +125,11 @@ async function pickAndVerifyPackage() {
     const payload = file.subarray(payloadStart, payloadEnd);
     const manifest = validateManifest(rawManifest, payload);
 
+    if (sameCommit(manifest.commit, gitHash)) {
+        pendingPackage = null;
+        return null;
+    }
+
     const packageDirectory = getPackageDirectory();
     const updateDirectory = join(packageDirectory, "updates");
     await mkdir(updateDirectory, { recursive: true });
@@ -163,6 +149,74 @@ async function pickAndVerifyPackage() {
         size: manifest.size,
         sha256: manifest.sha256
     };
+}
+
+async function pickAndVerifyPackage() {
+    pendingPackage = null;
+    if (!IS_STANDALONE || !IS_DISCORD_DESKTOP) {
+        throw new Error("تحديثات .sf متاحة فقط لنسخة SaifCord المستقلة على Discord Desktop.");
+    }
+
+    const selection = await dialog.showOpenDialog({
+        title: "اختر حزمة تحديث SaifCord",
+        properties: ["openFile"],
+        filters: [{ name: "SaifCord Update Package", extensions: ["sf"] }]
+    });
+
+    if (selection.canceled || !selection.filePaths[0]) {
+        pendingPackage = null;
+        return null;
+    }
+
+    const selectedPath = selection.filePaths[0];
+    if (!selectedPath.toLowerCase().endsWith(".sf")) {
+        throw new Error("اختر ملفًا بامتداد .sf فقط.");
+    }
+
+    return verifyAndStagePackage(await readFile(selectedPath));
+}
+
+async function downloadLatestPackage() {
+    pendingPackage = null;
+    if (!IS_STANDALONE || !IS_DISCORD_DESKTOP) {
+        throw new Error("تنزيل تحديثات .sf متاح فقط لنسخة SaifCord المستقلة على Discord Desktop.");
+    }
+    if (process.platform !== "win32") {
+        throw new Error("التحديث المباشر مدعوم حاليًا على Windows فقط.");
+    }
+
+    const release = await fetchJson<{
+        assets?: Array<{ name: string; browser_download_url: string; size: number; }>;
+    }>("https://api.github.com/repos/xxm-cmyk/SaifCord/releases/latest", {
+        headers: {
+            Accept: "application/vnd.github+json",
+            "User-Agent": VENCORD_USER_AGENT
+        }
+    });
+
+    const asset = release.assets?.find(item => item.name === "SaifCord.sf");
+    if (!asset) throw new Error("آخر إصدار رسمي لا يحتوي على حزمة SaifCord.sf.");
+
+    const assetUrl = new URL(asset.browser_download_url);
+    if (
+        assetUrl.protocol !== "https:" ||
+        assetUrl.hostname !== "github.com" ||
+        !assetUrl.pathname.startsWith("/xxm-cmyk/SaifCord/releases/download/")
+    ) {
+        throw new Error("رابط حزمة التحديث ليس من صفحة إصدارات SaifCord الرسمية.");
+    }
+    if (!Number.isSafeInteger(asset.size) || asset.size <= 0 || asset.size > MAX_PACKAGE_BYTES) {
+        throw new Error("حجم حزمة التحديث المنشورة غير صالح.");
+    }
+
+    const file = await fetchBuffer(asset.browser_download_url, {
+        headers: { "User-Agent": VENCORD_USER_AGENT }
+    });
+    if (file.length !== asset.size) {
+        throw new Error("حجم الملف المنزّل لا يطابق الحجم المنشور في GitHub.");
+    }
+
+    return verifyAndStagePackage(file);
 }
 
 function encode(value: string) {
@@ -291,4 +345,5 @@ try {
 }
 
 ipcMain.handle(IpcEvents.SAIFCORD_SF_PICK, serializeErrors(pickAndVerifyPackage));
+ipcMain.handle(IpcEvents.SAIFCORD_SF_DOWNLOAD, serializeErrors(downloadLatestPackage));
 ipcMain.handle(IpcEvents.SAIFCORD_SF_APPLY, serializeErrors(applyVerifiedPackage));
