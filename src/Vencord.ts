@@ -49,7 +49,6 @@ import { relaunch } from "./utils/native";
 import { checkForUpdates, isOutdated as getIsOutdated, update, UpdateLogger } from "./utils/updater";
 import { onceReady } from "./webpack";
 import { patches } from "./webpack/patchWebpack";
-import { startSaifCordGate } from "./utils/saudiCordGate";
 
 if (IS_REPORTER) {
     require("./debug/runReporter");
@@ -205,7 +204,6 @@ function initTrayIpc() {
 
 async function init() {
     await onceReady;
-    startSaifCordGate();
     startAllPlugins(StartAt.WebpackReady);
 
     syncSettings();
