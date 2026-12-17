@@ -26,6 +26,28 @@ export default function SfPackageUpdater() {
     const [busy, setBusy] = useState(false);
     const [status, setStatus] = useState("");
 
+    async function downloadLatestPackage() {
+        setBusy(true);
+        setStatus(t("جارٍ جلب آخر إصدار رسمي والتحقق من توقيعه…", "Fetching the latest official release and verifying its signature…"));
+        try {
+            const result = await VencordNative.updater.downloadLatestSfPackage();
+            if (!result.ok) throw new Error(result.error?.message ?? "Could not download the latest signed package.");
+            if (!result.value) {
+                setPackageInfo(null);
+                setStatus(t("SaifCord محدّث بالفعل. لا يوجد تحديث أحدث لهذا البناء.", "SaifCord is already up to date. No newer build is available."));
+                return;
+            }
+
+            setPackageInfo(result.value);
+            setStatus(t("تم تنزيل الحزمة الرسمية والتحقق من التوقيع والبصمة. جاهزة للتثبيت.", "The official package was downloaded and its signature and hash were verified. Ready to install."));
+        } catch (error) {
+            setPackageInfo(null);
+            setStatus(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function choosePackage() {
         setBusy(true);
         setStatus(t("جارٍ فتح الحزمة والتحقق من التوقيع الرقمي وبصمة SHA-256…", "Reading the package and verifying its digital signature and SHA-256…"));
@@ -70,10 +92,13 @@ export default function SfPackageUpdater() {
                     "Choose an official SaifCord .sf file. The app verifies its Ed25519 signature and SHA-256 before replacing the standalone SaifCord payload. This does not update Discord itself or the Equibop shell."
                 )}
             </Paragraph>
-            <Button variant="primary" disabled={busy} onClick={choosePackage}>
+            <Button variant="primary" disabled={busy} onClick={downloadLatestPackage}>
                 {busy && !packageInfo
-                    ? t("جارٍ التحقق…", "Verifying…")
-                    : t("اختيار ملف .sf", "Choose .sf file")}
+                    ? t("جارٍ الفحص والتنزيل…", "Checking and downloading…")
+                    : t("فحص وتنزيل آخر تحديث", "Check and download latest update")}
+            </Button>
+            <Button variant="secondary" disabled={busy} onClick={choosePackage}>
+                {t("اختيار ملف .sf يدويًا", "Choose a .sf file manually")}
             </Button>
             {packageInfo && (
                 <>
