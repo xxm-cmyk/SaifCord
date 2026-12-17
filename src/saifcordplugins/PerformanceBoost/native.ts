@@ -7,7 +7,7 @@
 import { app, IpcMainInvokeEvent } from "electron";
 import { rm } from "fs/promises";
 import { constants as osConstants, setPriority as setOsPriority } from "os";
-import { join } from "path";
+import { basename, join } from "path";
 
 // كل عمليات Discord (الرئيسية + العرض + GPU) عبر Electron app.getAppMetrics() —
 // لا PowerShell (تجنّباً لإطلاق عملية خارجية مريبة أمنياً/AV) ولا C++.
@@ -73,11 +73,12 @@ export function relaunchApp(_e: IpcMainInvokeEvent): void {
 // عند أي فشل في الاكتشاف يرجع للمجلد الافتراضي "discord" (خطة احتياطية).
 function getDiscordAppDataPath(appData: string): string {
     try {
-        const exe = process.execPath.toLowerCase();
-        // الأكثر تحديداً أولاً — "discord" جزء من جميع الأسماء.
-        if (exe.includes("discorddevelopment")) return join(appData, "discorddevelopment");
-        if (exe.includes("discordcanary")) return join(appData, "discordcanary");
-        if (exe.includes("discordptb")) return join(appData, "discordptb");
+        const exe = basename(process.execPath).toLowerCase().replace(/\.exe$/, "");
+        // Match the executable name, not its parent folders (custom install paths
+        // may themselves contain words such as DiscordCanary).
+        if (exe === "discorddevelopment") return join(appData, "discorddevelopment");
+        if (exe === "discordcanary") return join(appData, "discordcanary");
+        if (exe === "discordptb") return join(appData, "discordptb");
     } catch {
         // تجاهل — نستخدم الافتراضي أدناه
     }
