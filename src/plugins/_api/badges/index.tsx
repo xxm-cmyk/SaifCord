@@ -73,10 +73,12 @@ function parseDonorBadges(value: unknown): Record<string, DonorBadge[]> {
 }
 
 function parseSaifCordBadges(value: unknown): Record<string, SaifCordBadgeEntry> {
-    if (!isRecord(value) || !isRecord(value.badges)) return {};
+    if (!isRecord(value)) return {};
+    const rawBadges = value.badges;
+    if (!isRecord(rawBadges)) return {};
 
     const result: Record<string, SaifCordBadgeEntry> = {};
-    for (const [folder, rawEntries] of Object.entries(value.badges)) {
+    for (const [folder, rawEntries] of Object.entries(rawBadges)) {
         if (!/^[a-z0-9 _-]+$/i.test(folder) || !isRecord(rawEntries)) continue;
 
         const entries: SaifCordBadgeEntry = {};
