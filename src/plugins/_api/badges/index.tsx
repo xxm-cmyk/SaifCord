@@ -299,7 +299,7 @@ export default definePlugin({
         } satisfies ProfileBadge));
     },
 
-    getEquicordDonorBadges() {
+    getEquicordDonorBadges(_userId: string) {
         return [];
     },
 
