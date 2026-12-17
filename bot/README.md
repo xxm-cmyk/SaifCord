@@ -4,8 +4,8 @@ Discord bot for the SaifCord community. The bot searches the plugin folders in t
 
 ## Command
 
-- `/بلوقن`
-- Required option: `الاسم`
+- `/plugin`
+- Required option: `name`
 - Search is fuzzy, so partial or slightly misspelled plugin names can still match.
 
 ## Local development
