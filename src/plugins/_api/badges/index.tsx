@@ -34,7 +34,7 @@ type DonorBadge = { tooltip: string; badge: string; };
 
 let DonorBadges: Record<string, DonorBadge[]> = {};
 let SaifCordBadges: Record<string, SaifCordBadgeEntry> = {};
-let intervalId: ReturnType<typeof setInterval>;
+let intervalId: ReturnType<typeof setInterval> | undefined;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === "object" && !Array.isArray(value);
