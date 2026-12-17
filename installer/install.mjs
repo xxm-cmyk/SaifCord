@@ -143,6 +143,21 @@ function isOurs() {
         return !!index && referencesPayload(index.toString("utf8"));
     } catch { return false; }
 }
+
+function sameArchive(first, second) {
+    try {
+        const firstStat = statSync(first);
+        const secondStat = statSync(second);
+        if (!firstStat.isFile() || !secondStat.isFile() || firstStat.size !== secondStat.size)
+            return false;
+
+        const firstHash = createHash("sha256").update(readFileSync(first)).digest("hex");
+        const secondHash = createHash("sha256").update(readFileSync(second)).digest("hex");
+        return firstHash === secondHash;
+    } catch {
+        return false;
+    }
+}
 if (cleanupClients) {
     if (branch !== "stable")
         fail("ملفات العملاء الإضافية في مجلد بيانات مشترك. اختر Discord Stable حتى لا تتأثر بيانات النسخ الأخرى.");
@@ -193,8 +208,8 @@ if (!existsSync(PAYLOAD_SOURCE)) fail("ملف SaifCord غير موجود بجا�
 if (!existsSync(APP)) fail("ملف app.asar غير موجود؛ لم يتم إجراء أي تغيير.");
 if (isOurs() && !existsSync(SAUDI_BACKUP) && !existsSync(LEGACY_BACKUP))
     fail("نسخة Discord الأصلية غير موجودة؛ أوقفت التثبيت لحماية الملفات.");
-if (existsSync(SAUDI_BACKUP) && !isOurs())
-    fail("وجدت نسخة احتياطية سابقة لـ SaifCord لكن app.asar ليس تابعاً له. لم يتم تغيير أي ملف.");
+if (existsSync(SAUDI_BACKUP) && !isOurs() && !sameArchive(APP, SAUDI_BACKUP))
+    fail("وجدت نسخة احتياطية سابقة لـ SaifCord لكن app.asar يختلف عنها. لم يتم تغيير أي ملف لحماية تثبيت Discord الحالي.");
 mkdirSync(PAYLOAD_DIR, { recursive: true });
 // Keep other Discord clients and their data untouched.
 copyFileSync(PAYLOAD_SOURCE, PAYLOAD);
