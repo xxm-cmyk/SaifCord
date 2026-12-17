@@ -25,11 +25,6 @@ import plugins, { ExcludedPlugins } from "~plugins";
 
 // Only trusted upstream plugin pages and SaifCord's own GitHub catalog are
 // recognized. The retired Esharq site is intentionally no longer linked.
-const PLUGIN_URL_PREFIXES = [
-    "https://equicord.org/plugins/",
-    "https://vencord.dev/plugins/",
-];
-
 function getPluginNameFromUrl(url: string | undefined | null): string | null {
     if (!url) return null;
 
@@ -38,10 +33,14 @@ function getPluginNameFromUrl(url: string | undefined | null): string | null {
         if (parsed.protocol !== "https:") return null;
 
         const segments = parsed.pathname.split("/").filter(Boolean);
-        if (PLUGIN_URL_PREFIXES.some(prefix => url.startsWith(prefix))) {
+        if (
+            ["equicord.org", "vencord.dev"].includes(parsed.hostname) &&
+            segments[0] === "plugins"
+        ) {
             return segments[1] ? decodeURIComponent(segments[1]) : null;
         }
 
+        const sourceRoot = segments[5];
         if (
             parsed.hostname === "github.com" &&
             segments[0] === "xxm-cmyk" &&
@@ -49,7 +48,8 @@ function getPluginNameFromUrl(url: string | undefined | null): string | null {
             segments[2] === "tree" &&
             segments[3] === "main" &&
             segments[4] === "src" &&
-            ["plugins", "equicordplugins", "saifcordplugins", "userplugins"].includes(segments[5])
+            typeof sourceRoot === "string" &&
+            ["plugins", "equicordplugins", "saifcordplugins", "userplugins"].includes(sourceRoot)
         ) {
             return segments[6] ? decodeURIComponent(segments[6]) : null;
         }
