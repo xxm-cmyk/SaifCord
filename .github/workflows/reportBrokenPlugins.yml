@@ -106,5 +106,5 @@ jobs:
                   cat "$stable_output_file" "$canary_output_file" >> $GITHUB_STEP_SUMMARY
                   exit $exit_code
               env:
-                  WEBHOOK_URL: ${{ github.event_name == 'schedule' && secrets.WEBHOOK_URL || inputs.webhook_url }}
-                  WEBHOOK_SECRET: ${{ github.event_name == 'schedule' && secrets.WEBHOOK_SECRET || '' }}
+                  WEBHOOK_URL: ${{ github.event_name != 'push' && (inputs.webhook_url || secrets.WEBHOOK_URL) || '' }}
+                  WEBHOOK_SECRET: ${{ github.event_name != 'push' && secrets.WEBHOOK_SECRET || '' }}
