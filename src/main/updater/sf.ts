@@ -264,6 +264,7 @@ $expectedHash = "${expectedHash}"
 $targetProcessName = [IO.Path]::GetFileNameWithoutExtension($exe)
 $deadline = (Get-Date).AddMinutes(2)
 $replacementCompleted = $false
+$backupCreated = $false
 
 function Write-UpdateLog([string]$message) {
     Add-Content -LiteralPath $log -Value ("[" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "] " + $message)
@@ -293,12 +294,13 @@ try {
     try {
         if ($hadTarget) {
             Move-Item -LiteralPath $target -Destination $backup -Force
+            $backupCreated = $true
         }
         Move-Item -LiteralPath $stage -Destination $target -Force
         $replacementCompleted = $true
         Write-UpdateLog "SaifCord payload replaced successfully."
     } catch {
-        if ($hadTarget -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
+        if ($backupCreated -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
             if (Test-Path -LiteralPath $target) { Remove-Item -LiteralPath $target -Force }
             Move-Item -LiteralPath $backup -Destination $target -Force
             Write-UpdateLog "Previous payload restored after update failure."
@@ -310,7 +312,7 @@ try {
     Write-UpdateLog "Discord restarted."
 } catch {
     Write-UpdateLog ("Update failed: " + $_.Exception.Message)
-    if ($replacementCompleted -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
+    if ($replacementCompleted -and $backupCreated -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
         try {
             if (Test-Path -LiteralPath $target -PathType Leaf) { Remove-Item -LiteralPath $target -Force }
             Move-Item -LiteralPath $backup -Destination $target -Force
