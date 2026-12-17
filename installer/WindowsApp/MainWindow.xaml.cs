@@ -145,6 +145,8 @@ public partial class MainWindow : Window
             if (string.IsNullOrWhiteSpace(executable)) return false;
             var selected = Path.GetFullPath(SelectedInstallPath)
                 .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (string.Equals(Path.GetFileName(selected), "resources", StringComparison.OrdinalIgnoreCase))
+                selected = Directory.GetParent(selected)?.FullName ?? selected;
             return executable.StartsWith(selected + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(Path.GetDirectoryName(executable)?.TrimEnd(Path.DirectorySeparatorChar), selected, StringComparison.OrdinalIgnoreCase);
         }
@@ -219,7 +221,9 @@ public partial class MainWindow : Window
         if (_busy) return;
 
         var branch = SelectedBranch;
-        var selectedPath = SelectedInstallPath;
+        // A path left in the box from a previous Custom selection must never
+        // override Stable/PTB/Canary when the user switches branches.
+        var selectedPath = branch == "custom" ? SelectedInstallPath : "";
         if (branch == "custom" && string.IsNullOrWhiteSpace(selectedPath))
         {
             Log("اختر مجلد Discord أولاً عند استخدام المسار المخصص.");
