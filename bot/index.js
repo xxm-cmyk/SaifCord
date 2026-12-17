@@ -91,7 +91,7 @@ client.once(Events.ClientReady, async readyClient => {
 
     if (readyClient.user.id !== EXPECTED_BOT_ID) {
         console.warn("[SaifBot] Bot ID does not match SaifCord's in-chat card ID. Expected " + EXPECTED_BOT_ID + ".");
-        console.warn("[SaifBot] The slash command will work, but SaifCord's inline plugin card needs the matching bot ID in src/utils/constants.ts.");
+        console.warn("[SaifBot] The slash command will work, but SaifCord's inline plugin card needs the matching SAIFCORD_BOT_USER_ID in src/utils/constants.ts.");
     }
 
     try {
