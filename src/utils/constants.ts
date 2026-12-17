@@ -29,9 +29,6 @@ export const VENCORD_CONTRIB_ROLE_ID = "1173343399470964856";
 export const EQUIBOT_USER_ID = "1243063117852835941";
 export const KNOWN_ISSUES_CHANNEL_ID = "1466558228379992266";
 
-// SaifCord community server used by the local membership badge.
-export const SAIFCORD_GUILD_ID = "1577935755081154610";
-
 // Vencord
 export const VC_SUPPORT_CHANNEL_ID = "1026515880080842772";
 export const VC_GUILD_ID = "1015060230222131221";
