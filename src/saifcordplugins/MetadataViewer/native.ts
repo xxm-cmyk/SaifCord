@@ -39,18 +39,24 @@ export async function fetchAttachment(
             return { success: false, error: "Invalid URL format" };
         }
 
-        if (!ALLOWED_ORIGINS.some(allowed => parsedUrl.origin === allowed || url.startsWith(allowed))) {
-            return { success: false, error: "Domain not allowed" };
-        }
-
         if (parsedUrl.protocol !== "https:") {
             return { success: false, error: "Only HTTPS protocol is supported" };
+        }
+
+        // Compare the parsed origin exactly. A string-prefix check would also
+        // accept hosts such as cdn.discordapp.com.attacker.example.
+        if (
+            !ALLOWED_ORIGINS.includes(parsedUrl.origin) ||
+            parsedUrl.username ||
+            parsedUrl.password
+        ) {
+            return { success: false, error: "Domain not allowed" };
         }
 
         const controller = new AbortController();
         timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(parsedUrl.href, { signal: controller.signal, redirect: "error" });
 
         if (!res.ok) {
             clearTimeout(timeoutId);
