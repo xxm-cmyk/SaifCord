@@ -6,6 +6,7 @@ on:
             - main
         paths:
             - installer/install.mjs
+            - installer/WindowsApp/**
             - scripts/saudicord/asar.mjs
             - scripts/saudicord/installerSelfTest.mjs
             - .github/workflows/windows-installer-test.yml
@@ -49,3 +50,24 @@ jobs:
                   if ((Get-Content -Raw $target) -ne "next") { throw "Atomic replace did not install the staged payload." }
                   if ((Get-Content -Raw $backup) -ne "current") { throw "Atomic replace did not preserve the current payload as rollback." }
                   if (Test-Path $stage) { throw "Atomic replace left the staged payload behind." }
+
+            - name: Prepare placeholder installer resources
+              shell: pwsh
+              run: |
+                  New-Item -ItemType Directory -Force installer/payload | Out-Null
+                  Copy-Item (Get-Command node).Source installer/payload/node.exe
+                  Copy-Item installer/install.mjs installer/payload/install.mjs
+                  Copy-Item scripts/saudicord/asar.mjs installer/payload/asar.mjs
+                  Set-Content -NoNewline -Path installer/payload/saifcord.asar -Value "CI payload placeholder"
+
+            - name: Setup .NET 8
+              uses: actions/setup-dotnet@v4
+              with:
+                  dotnet-version: 8.0.x
+
+            - name: Compile the native WPF installer
+              shell: pwsh
+              run: |
+                  dotnet publish installer/WindowsApp/SaifCord.Setup.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o installer/output
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  if (!(Test-Path installer/output/SaifCord.Setup.exe)) { throw "WPF installer executable was not produced." }
