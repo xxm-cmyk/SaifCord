@@ -22,7 +22,7 @@ import { gitRemote } from "@shared/vencordUserAgent";
 import { IS_WINDOWS, VC_DONOR_ROLE_ID, VC_GUILD_ID } from "@utils/constants";
 import { t } from "@utils/esharqI18n";
 import { Margins } from "@utils/margins";
-import { hasSaudiCordTier, isAnyPluginDev, isSaudiCordUser } from "@utils/misc";
+import { isAnyPluginDev } from "@utils/misc";
 import { relaunch } from "@utils/native";
 import { Alerts, GuildMemberStore, React, UserStore } from "@webpack/common";
 
@@ -169,26 +169,14 @@ function EquicordSettings() {
                 badge={gitHash.slice(0, 7)} badgeTone="info"
             />
 
-            {(isEsharqDonor(user?.id) || isVencordDonor(user?.id)) ? (
+            {isVencordDonor(user?.id ?? "") ? (
                 <SpecialCard
                     title={t("التبرعات", "Donations")}
                     subtitle={t("شكراً لتبرعك!", "Thank you for donating!")}
-                    description={
-                        isEsharqDonor(user?.id) && isVencordDonor(user?.id)
-                            ? t(
-                                "يرى جميع مستخدمي Vencord شارة متبرّع Vencord، ويرى مستخدمو SaifCord شارة داعم SaifCord. لتغيير شارتك في Vencord تواصل مع @vending.machine، ولشارة SaifCord افتح تذكرة في سيرفر SaifCord.",
-                                "All Vencord users see a Vencord donor badge, and SaifCord users see a SaifCord supporter badge. To change your Vencord badge contact @vending.machine, and for the SaifCord badge open a ticket in the SaifCord community."
-                            )
-                            : isVencordDonor(user?.id)
-                                ? t(
-                                    "يرى جميع مستخدمي Vencord شارتك! يمكنك إدارة مزاياك عبر مراسلة @vending.machine.",
-                                    "All Vencord users can see your badge! You can manage your perks by messaging @vending.machine."
-                                )
-                                : t(
-                                    "يرى جميع مستخدمي SaifCord شارتك! يمكنك إدارة مزاياك عبر فتح تذكرة في سيرفر SaifCord.",
-                                    "All SaifCord users can see your badge! You can manage your perks by opening a ticket in the SaifCord server."
-                                )
-                    }
+                    description={t(
+                        "يرى جميع مستخدمي Vencord شارة متبرّع Vencord. يمكنك إدارة مزاياك عبر مراسلة @vending.machine.",
+                        "All Vencord users can see your Vencord donor badge. You can manage your perks by messaging @vending.machine."
+                    )}
                     cardImage={ESHARQ_LOGO}
                     backgroundColor="#ED87A9"
                 >
@@ -207,6 +195,30 @@ function EquicordSettings() {
                     <DonateButtonComponent />
                 </SpecialCard>
             )}
+            {((user?.id && isAnyPluginDev(user.id)) || BadgeAPI.isSaifCordBadgeHolder(user?.id ?? "")) && (
+                <SpecialCard
+                    title={t("المساهمات", "Contributions")}
+                    subtitle={t("شكراً لمساهمتك!", "Thank you for contributing!")}
+                    description={t(
+                        "بفضل مساهمتك في SaifCord، حصلت على شارة مميزة!",
+                        "As a contributor to SaifCord, you earned a special badge!"
+                    )}
+                    cardImage={ESHARQ_LOGO}
+                    backgroundColor="#EDCC87"
+                >
+                    <Button
+                        variant="none"
+                        size="medium"
+                        type="button"
+                        onClick={() => openContributorModal(user)}
+                        className="vc-contrib-button"
+                    >
+                        <GithubIcon aria-hidden fill="currentColor" className={"vc-contrib-github"} />
+                        {t("عرض مساهماتك", "View your contributions")}
+                    </Button>
+                </SpecialCard>
+            )}
+
             {(isAnyPluginDev(user?.id) || isSaudiCordUser(user?.id)) && (
                 <SpecialCard
                     title={t("المساهمات", "Contributions")}
@@ -346,10 +358,6 @@ function EquicordSettings() {
 
 export default wrapTab(EquicordSettings, "Equicord Settings");
 
-export function isEsharqDonor(userId: string): boolean {
-    // The legacy supporter tier was retired from SaifCord team ranks.
-    return false;
-}
 
 export function isVencordDonor(userId: string): boolean {
     const donorBadges = BadgeAPI.getDonorBadges(userId);
