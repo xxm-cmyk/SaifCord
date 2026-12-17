@@ -19,7 +19,7 @@
 import { User } from "@vencord/discord-types";
 import { ChannelStore, GuildMemberStore, IconUtils } from "@webpack/common";
 
-import { EQUICORD_HELPERS, EquicordDevsById, ESHARQ_TIERS, SaudiCordTeamSeed, type SaudiCordTier, GUILD_ID, KNOWN_ISSUES_CHANNEL_ID, KNOWN_ISSUES_CHANNEL_IDS, SUPPORT_CHANNEL_ID, SUPPORT_CHANNEL_IDS, VencordDevsById } from "./constants";
+import { EQUICORD_HELPERS, EquicordDevsById, GUILD_ID, KNOWN_ISSUES_CHANNEL_ID, KNOWN_ISSUES_CHANNEL_IDS, SUPPORT_CHANNEL_ID, SUPPORT_CHANNEL_IDS, VencordDevsById } from "./constants";
 
 /**
  * Calls .join(" ") on the arguments
@@ -83,45 +83,6 @@ export const shouldShowContributorBadge = (id: string) => isPluginDev(id) && Ven
 
 export const isEquicordPluginDev = (id: string) => Object.hasOwn(EquicordDevsById, id);
 export const shouldShowEquicordContributorBadge = (id: string) => isEquicordPluginDev(id) && EquicordDevsById[id].badge !== false;
-
-// رتب SaifCord الحيّة — تُبذَر من الثوابت المُصرَّفة (احتياط بلا شبكة، ولا وميض عند
-// الإقلاع) ثمّ تُستبدَل وقت التشغيل من SaifCord-Bored/team.json عبر BadgeAPI، فتُمنَح
-// الرتب وتُسحَب بلا إعادة بناء — نفس فكرة ملفّات الشارات الأخرى.
-type TierSets = Record<SaudiCordTier, Set<string>>;
-
-function seedTiers(): TierSets {
-    return Object.fromEntries(
-        ESHARQ_TIERS.map(tier => [tier, new Set(SaudiCordTeamSeed[tier])])
-    ) as TierSets;
-}
-
-let liveSaudiCordTiers: TierSets = seedTiers();
-
-// يُستدعى من BadgeAPI بعد جلب team.json. ملفّ مفقود أو تالف أو فارغ تماماً يعود
-// بالبذرة المُصرَّفة، فلا يمحو ملفٌّ سيّئ شارات الفريق. أمّا رتبةٌ غائبة من ملفٍّ
-// صالح فتعني «لا أحد فيها» فعلاً — وهذه هي طريقة السحب.
-export function setSaudiCordTeam(team: Partial<Record<SaudiCordTier, unknown>> | null | undefined) {
-    if (!team || typeof team !== "object" || (!Array.isArray(team.owner) && !Array.isArray(team.admin))) {
-        liveSaudiCordTiers = seedTiers();
-        return;
-    }
-    liveSaudiCordTiers = Object.fromEntries(ESHARQ_TIERS.map(tier => {
-        const raw = (team as Record<string, unknown>)[tier];
-        const ids = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [];
-        return [tier, new Set(ids)];
-    })) as TierSets;
-}
-
-export const esharqTierOf = (id: string): SaudiCordTier | null =>
-    ESHARQ_TIERS.find(tier => liveSaudiCordTiers[tier].has(id)) ?? null;
-
-export const hasSaudiCordTier = (id: string, tier: SaudiCordTier) => liveSaudiCordTiers[tier].has(id);
-
-/** المالك والمدراء — هؤلاء «فريق SaifCord». */
-export const isSaudiCordTeam = (id: string) => hasSaudiCordTier(id, "owner") || hasSaudiCordTier(id, "admin");
-
-/** شارة «مستخدم SaifCord» تلقائية لكلّ من له مدخل عامّ في أي رتبة. */
-export const isSaudiCordUser = (id: string) => esharqTierOf(id) !== null;
 
 export const isAnyPluginDev = (id: string) => Object.hasOwn(VencordDevsById, id) || Object.hasOwn(EquicordDevsById, id);
 
