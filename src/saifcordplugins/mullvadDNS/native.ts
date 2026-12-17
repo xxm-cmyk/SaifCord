@@ -293,7 +293,7 @@ export const resolveDNS = async (
     ms = TIMEOUT_DEF,
     proto: ResolveProtocol = "automatic",
     srv = ""
-) => {
+): Promise<ShieldResolveResult> => {
     ms = clampTimeout(ms);
 
     // This IPC bridge is callable from renderer code. Pin both network
