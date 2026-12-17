@@ -50,7 +50,12 @@ function scenario(name) {
         assert.ok(existsSync(app), "Discord app.asar must remain present");
         const bridge = readAsarFile(app, "index.js")?.toString("utf8") ?? "";
         assert.ok(bridge.includes("SaifCord bridge"), "app.asar must contain the SaifCord bridge");
-        assert.ok(bridge.includes(join(appData, "SaifCord", "clients")), "bridge must reference the isolated payload directory");
+        const payloadRoot = join(appData, "SaifCord", "clients");
+        const escapedPayloadRoot = payloadRoot.split("\\").join("\\\\");
+        assert.ok(
+            bridge.includes(payloadRoot) || bridge.includes(escapedPayloadRoot),
+            "bridge must reference the isolated payload directory"
+        );
     }
 
     return { root, resources, app, backup, legacyBackup, transactionBackup, run, assertInstalled };
