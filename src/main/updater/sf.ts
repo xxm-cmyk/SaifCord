@@ -343,10 +343,14 @@ try {
     $hadTarget = Test-Path -LiteralPath $target -PathType Leaf
     try {
         if ($hadTarget) {
-            Move-Item -LiteralPath $target -Destination $backup -Force
-            $backupCreated = $true
+            # Both files live under the same AppData directory. File.Replace
+            # performs the payload swap atomically and keeps the old payload
+            # as the rollback file, avoiding a crash window with no target.
+            [IO.File]::Replace($stage, $target, $backup, $true)
+            $backupCreated = Test-Path -LiteralPath $backup -PathType Leaf
+        } else {
+            [IO.File]::Move($stage, $target)
         }
-        Move-Item -LiteralPath $stage -Destination $target -Force
         $replacementCompleted = $true
         Write-UpdateLog "SaifCord payload replaced successfully."
     } catch {
