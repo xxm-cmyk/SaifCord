@@ -200,6 +200,7 @@ $log = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("${encode(log
 $expectedHash = "${expectedHash}"
 $targetProcessName = [IO.Path]::GetFileNameWithoutExtension($exe)
 $deadline = (Get-Date).AddMinutes(2)
+$replacementCompleted = $false
 
 function Write-UpdateLog([string]$message) {
     Add-Content -LiteralPath $log -Value ("[" + (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "] " + $message)
@@ -231,6 +232,7 @@ try {
             Move-Item -LiteralPath $target -Destination $backup -Force
         }
         Move-Item -LiteralPath $stage -Destination $target -Force
+        $replacementCompleted = $true
         Write-UpdateLog "SaifCord payload replaced successfully."
     } catch {
         if ($hadTarget -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
@@ -241,10 +243,19 @@ try {
         throw
     }
 
-    Start-Process -FilePath $exe
+    Start-Process -FilePath $exe -ErrorAction Stop
     Write-UpdateLog "Discord restarted."
 } catch {
     Write-UpdateLog ("Update failed: " + $_.Exception.Message)
+    if ($replacementCompleted -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
+        try {
+            if (Test-Path -LiteralPath $target -PathType Leaf) { Remove-Item -LiteralPath $target -Force }
+            Move-Item -LiteralPath $backup -Destination $target -Force
+            Write-UpdateLog "Previous payload restored because the updated client could not be launched."
+        } catch {
+            Write-UpdateLog ("Rollback failed: " + $_.Exception.Message)
+        }
+    }
     if (Test-Path -LiteralPath $exe -PathType Leaf) {
         try { Start-Process -FilePath $exe } catch { Write-UpdateLog ("Restart failed: " + $_.Exception.Message) }
     }
