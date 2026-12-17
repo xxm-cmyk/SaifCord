@@ -6,18 +6,13 @@
 
 import { IpcMainInvokeEvent } from "electron";
 
+import { isAllowedAttachmentUrl } from "./urlValidation";
+
 export interface FetchResult {
     success: boolean;
     data?: Uint8Array;
     error?: string;
 }
-
-const ALLOWED_ORIGINS = [
-    "https://cdn.discordapp.com",
-    "https://media.discordapp.net",
-    "https://images-ext-1.discordapp.net",
-    "https://images-ext-2.discordapp.net"
-];
 
 const MAX_SIZE = 50 * 1024 * 1024; // 50MB
 const FETCH_TIMEOUT_MS = 15000;
@@ -45,11 +40,7 @@ export async function fetchAttachment(
 
         // Compare the parsed origin exactly. A string-prefix check would also
         // accept hosts such as cdn.discordapp.com.attacker.example.
-        if (
-            !ALLOWED_ORIGINS.includes(parsedUrl.origin) ||
-            parsedUrl.username ||
-            parsedUrl.password
-        ) {
+        if (!isAllowedAttachmentUrl(url)) {
             return { success: false, error: "Domain not allowed" };
         }
 
