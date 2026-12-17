@@ -7,7 +7,12 @@
 import { findByCodeLazy, findLazy } from "@webpack";
 
 let defaultSounds: null | string[] = null;
-const findDefaultSounds = findLazy(module => module.resolve && module.id && module.keys().some(key => key.endsWith(".mp3")), false);
+const findDefaultSounds = findLazy(module =>
+    typeof module?.resolve === "function" &&
+    module.id != null &&
+    typeof module.keys === "function" &&
+    module.keys().some(key => key.endsWith(".mp3")),
+false);
 const AudioPlayerConstructor = findByCodeLazy("could not play audio");
 
 export type AudioProcessor = (data: PreprocessAudioData) => void;
@@ -251,10 +256,24 @@ export function removeAudioProcessor(key: string): void {
 
 /** Returns an array of all internal Discord audio filenames. */
 export function defaultAudioNames(): string[] {
-    defaultSounds ??= (findDefaultSounds.keys() || []).map(key => {
-        const match = key.match(/((?:\w|-)+)\.mp3$/);
-        return match ? match[1] : null;
-    }).filter(Boolean) as string[];
+    if (defaultSounds !== null) return defaultSounds;
+
+    try {
+        const keys = (findDefaultSounds as any).keys;
+        if (typeof keys !== "function") {
+            // Discord occasionally changes the internal sound context module.
+            // Keep the audio API usable instead of crashing the entire client.
+            return defaultSounds = [];
+        }
+
+        defaultSounds = (keys.call(findDefaultSounds) || []).map((key: string) => {
+            const match = key.match(/((?:\\w|-)+)\\.mp3$/);
+            return match ? match[1] : null;
+        }).filter(Boolean) as string[];
+    } catch {
+        // A missing or changed Discord sound context must not break startup.
+        defaultSounds = [];
+    }
 
     return defaultSounds;
 }
