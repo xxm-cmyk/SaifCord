@@ -9,7 +9,7 @@ import { app, dialog, ipcMain } from "electron";
 import { mkdir, readFile, writeFile } from "fs/promises";
 import { join } from "path";
 
-import { fetchBuffer, fetchJson } from "@main/utils/http";
+import { fetchJson } from "@main/utils/http";
 import { IpcEvents } from "@shared/IpcEvents";
 import { VENCORD_USER_AGENT } from "@shared/vencordUserAgent";
 
@@ -208,8 +208,9 @@ async function downloadLatestPackage() {
 
     const assetUrl = new URL(asset.browser_download_url);
     if (
-        assetUrl.protocol !== "https:" ||
-        assetUrl.hostname !== "github.com" ||
+        assetUrl.origin !== "https://github.com" ||
+        assetUrl.username ||
+        assetUrl.password ||
         !assetUrl.pathname.startsWith("/xxm-cmyk/SaifCord/releases/download/")
     ) {
         throw new Error("رابط حزمة التحديث ليس من صفحة إصدارات SaifCord الرسمية.");
@@ -218,14 +219,63 @@ async function downloadLatestPackage() {
         throw new Error("حجم حزمة التحديث المنشورة غير صالح.");
     }
 
-    const file = await fetchBuffer(asset.browser_download_url, {
-        headers: { "User-Agent": VENCORD_USER_AGENT }
+    const file = await downloadReleaseAsset(asset.browser_download_url, asset.size);
+    return verifyAndStagePackage(file);
+}
+
+async function downloadReleaseAsset(url: string, expectedSize: number): Promise<Buffer> {
+    const response = await fetch(url, {
+        headers: { "User-Agent": VENCORD_USER_AGENT },
+        redirect: "follow"
     });
-    if (file.length !== asset.size) {
-        throw new Error("حجم الملف المنزّل لا يطابق الحجم المنشور في GitHub.");
+
+    if (!response.ok) {
+        throw new Error(`تعذّر تنزيل حزمة التحديث من GitHub: HTTP ${response.status}.`);
     }
 
-    return verifyAndStagePackage(file);
+    const finalUrl = new URL(response.url);
+    if (
+        finalUrl.protocol !== "https:" ||
+        (finalUrl.hostname !== "github.com" && !finalUrl.hostname.endsWith(".githubusercontent.com"))
+    ) {
+        await response.body?.cancel();
+        throw new Error("حوّل رابط التحديث إلى مضيف غير موثوق. رُفض التنزيل.");
+    }
+
+    const contentLength = response.headers.get("content-length");
+    if (contentLength !== null && Number(contentLength) !== expectedSize) {
+        await response.body?.cancel();
+        throw new Error("حجم استجابة GitHub لا يطابق حجم الحزمة المنشور.");
+    }
+    if (!response.body) throw new Error("استجابة GitHub لا تحتوي على ملف للتنزيل.");
+
+    const reader = response.body.getReader();
+    const chunks: Buffer[] = [];
+    let received = 0;
+
+    try {
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (!value) continue;
+
+            received += value.byteLength;
+            if (received > expectedSize || received > MAX_PACKAGE_BYTES) {
+                await reader.cancel();
+                throw new Error("تجاوز تنزيل التحديث الحجم المعلن. أُوقف التنزيل لحماية الذاكرة.");
+            }
+
+            chunks.push(Buffer.from(value));
+        }
+    } finally {
+        reader.releaseLock();
+    }
+
+    if (received !== expectedSize) {
+        throw new Error("اكتمل التنزيل بحجم لا يطابق الحزمة المنشورة في GitHub.");
+    }
+
+    return Buffer.concat(chunks, received);
 }
 
 function encode(value: string) {
