@@ -29,17 +29,8 @@ export const VENCORD_CONTRIB_ROLE_ID = "1173343399470964856";
 export const EQUIBOT_USER_ID = "1243063117852835941";
 export const KNOWN_ISSUES_CHANNEL_ID = "1466558228379992266";
 
-// SaifCord
-// The SaifCord Discord application id (also its bot user id). Its /plugin interaction
-// responses are augmented client-side with a real, per-viewer plugin toggle card.
-export const ESHARQ_BOT_USER_ID = "1581986150254387312";
-
-// خادم SaifCord. تُمنَح شارة «مستخدم SaifCord» لكلّ عضو فيه — والعضوية تُقرأ من مخزن
-// ديسكورد المحليّ، فلا تُنشَر قائمة أعضاء ولا تُفعَّل صلاحية مميّزة ولا يُستدعى
-// خادم. الثمن أنّها تظهر لمن هو نفسه في الخادم؛ وهذا يليق بشارة انتماء.
+// SaifCord community server used by the local membership badge.
 export const SAIFCORD_GUILD_ID = "1577935755081154610";
-/** @deprecated Use SAIFCORD_GUILD_ID. */
-export const SAUDICORD_GUILD_ID = SAIFCORD_GUILD_ID;
 
 // Vencord
 export const VC_SUPPORT_CHANNEL_ID = "1026515880080842772";
@@ -1468,16 +1459,6 @@ export const EquicordDevs = Object.freeze({
         id: 112222963276750848n
     },
 } satisfies Record<string, Dev>);
-
-// بذور رتب SaudiCord — احتياطٌ مُصرَّف يعمل بلا شبكة وبلا وميض عند الإقلاع.
-// المصدر الحيّ هو SaifCord-Bored/team.json، ويطغى على هذه القيم بلا إعادة بناء.
-export const ESHARQ_TIERS = ["owner", "admin"] as const;
-export type SaudiCordTier = typeof ESHARQ_TIERS[number];
-
-export const SaudiCordTeamSeed: Readonly<Record<SaudiCordTier, readonly string[]>> = Object.freeze({
-    owner: ["1457893719121596619"],
-    admin: [],
-});
 
 // iife so #__PURE__ works correctly
 export const VencordDevsById = /* #__PURE__*/ (() =>
