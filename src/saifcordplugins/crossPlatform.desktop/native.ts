@@ -49,7 +49,7 @@ async function readLimitedText(response: Response): Promise<string> {
             received += chunk.byteLength;
             text += decoder.decode(chunk, { stream: true });
 
-            if (value.byteLength > remaining) {
+            if (value.byteLength > remaining || received >= MAX_BODY) {
                 await reader.cancel();
                 break;
             }
