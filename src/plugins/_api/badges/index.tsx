@@ -103,6 +103,10 @@ async function loadAllBadges(noCache = false) {
 const badgeImage = (folder: string) =>
     `${SAIFCORD_BADGES}${encodeURIComponent(folder)}/${encodeURIComponent(folder.toLowerCase())}.png`;
 
+function isSaifCordBadgeHolder(userId: string) {
+    return Object.values(SaifCordBadges).some(entries => Boolean(entries[userId]));
+}
+
 const SaifCordTeamBadge: ProfileBadge = {
     id: "saifcord_team_badges",
     get description() { return t("شارة فريق SaifCord", "SaifCord team badge"); },
@@ -253,6 +257,10 @@ export default definePlugin({
     stop() {
         clearInterval(intervalId);
         removeMessageDecoration("saifcord-team-badges");
+    },
+
+    isSaifCordBadgeHolder(userId: string) {
+        return isSaifCordBadgeHolder(userId);
     },
 
     getBadges(profile: BadgeUserArgs) {
