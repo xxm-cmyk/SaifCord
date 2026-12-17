@@ -78,7 +78,7 @@ export async function request(
     }
 
     if (parsed.protocol !== "https:") return { status: -1, body: "https وحده مسموح" };
-    if (parsed.hostname !== ALLOWED_HOST || parsed.username || parsed.password)
+    if (parsed.hostname !== ALLOWED_HOST || parsed.username || parsed.password || parsed.port)
         return { status: -1, body: `مضيف غير مسموح: ${parsed.hostname}` };
     if (!["GET", "POST", "DELETE"].includes(method)) return { status: -1, body: `طريقة غير مسموحة: ${method}` };
 
