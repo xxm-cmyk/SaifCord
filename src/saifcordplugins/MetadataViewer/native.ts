@@ -50,12 +50,14 @@ export async function fetchAttachment(
         const res = await fetch(parsedUrl.href, { signal: controller.signal, redirect: "error" });
 
         if (!res.ok) {
+            await res.body?.cancel();
             clearTimeout(timeoutId);
             return { success: false, error: `HTTP status ${res.status}` };
         }
 
         const contentLength = res.headers.get("content-length");
         if (contentLength && parseInt(contentLength, 10) > MAX_SIZE) {
+            await res.body?.cancel();
             clearTimeout(timeoutId);
             return { success: false, error: "File exceeds size limit (50MB)" };
         }
