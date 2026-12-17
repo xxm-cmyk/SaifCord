@@ -4,6 +4,7 @@
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -50,12 +51,10 @@ function scenario(name) {
         assert.ok(existsSync(app), "Discord app.asar must remain present");
         const bridge = readAsarFile(app, "index.js")?.toString("utf8") ?? "";
         assert.ok(bridge.includes("SaifCord bridge"), "app.asar must contain the SaifCord bridge");
-        const payloadRoot = join(appData, "SaifCord", "clients");
-        const escapedPayloadRoot = payloadRoot.split("\\").join("\\\\");
-        assert.ok(
-            bridge.includes(payloadRoot) || bridge.includes(escapedPayloadRoot),
-            "bridge must reference the isolated payload directory"
-        );
+        const payloadKey = createHash("sha256").update(resources.toLowerCase()).digest("hex").slice(0, 16);
+        const payloadFile = join(appData, "SaifCord", "clients", payloadKey, "saifcord.asar");
+        assert.ok(existsSync(payloadFile), "installer must copy the payload into its isolated client directory");
+        assert.ok(bridge.includes(payloadKey), "bridge must reference the isolated client payload");
     }
 
     return { root, resources, app, backup, legacyBackup, transactionBackup, run, assertInstalled };
