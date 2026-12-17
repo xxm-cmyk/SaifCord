@@ -190,7 +190,10 @@ const getResolver = (srv: string) => {
     let r = dnsResolvers.get(srv);
     if (!r) {
         r = new Resolver();
-        r.setServers([srv]);
+        // Node's resolver requires IPv6 literals to be bracketed when passed
+        // to setServers; keep the stored allowlist in its canonical raw form.
+        const server = srv.includes(":") && !srv.startsWith("[") ? `[${srv}]` : srv;
+        r.setServers([server]);
         dnsResolvers.set(srv, r);
     }
     return r;
