@@ -25,8 +25,17 @@ on:
                 type: string
                 description: "Git reference to test patches on. This can be a branch, tag, or commit SHA."
                 required: false
+    push:
+        branches:
+            - main
+        paths:
+            - src/api/AudioPlayer.ts
+            - src/debug/**
+            - scripts/generateReport.ts
+            - scripts/build/buildWeb.mjs
+            - .github/workflows/reportBrokenPlugins.yml
     schedule:
-        #   # Every day at midnight
+        # Every day at midnight
         - cron: 0 0 * * *
 
 env:
@@ -97,5 +106,5 @@ jobs:
                   cat "$stable_output_file" "$canary_output_file" >> $GITHUB_STEP_SUMMARY
                   exit $exit_code
               env:
-                  WEBHOOK_URL: ${{ inputs.webhook_url || secrets.WEBHOOK_URL }}
-                  WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
+                  WEBHOOK_URL: ${{ github.event_name == 'schedule' && secrets.WEBHOOK_URL || inputs.webhook_url }}
+                  WEBHOOK_SECRET: ${{ github.event_name == 'schedule' && secrets.WEBHOOK_SECRET || '' }}
