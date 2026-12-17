@@ -41,7 +41,7 @@ const ALLOWED_DNS_SERVERS = new Set([
 
 function isValidHostname(host: unknown): host is string {
     if (typeof host !== "string" || host.length === 0 || host.length > 253) return false;
-    const labels = host.replace(/\\.$/, "").split(".");
+    const labels = host.replace(/\.$/, "").split(".");
     return labels.length >= 2 && labels.every(label =>
         label.length > 0 &&
         label.length <= 63 &&
