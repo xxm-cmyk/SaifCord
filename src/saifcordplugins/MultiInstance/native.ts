@@ -79,10 +79,12 @@ export async function openInstance(_event: IpcMainInvokeEvent, name: unknown) {
     });
     win.webContents.on("will-navigate", (event, url) => {
         try {
-            const host = new URL(url).hostname;
-            if (!/(^|\.)discord\.com$/i.test(host)) {
+            const parsed = new URL(url);
+            const isDiscordHost = /(^|\.)discord\.com$/i.test(parsed.hostname);
+            if (parsed.protocol !== "https:" || !isDiscordHost) {
                 event.preventDefault();
-                shell.openExternal(url);
+                if (parsed.protocol === "https:" || parsed.protocol === "http:")
+                    shell.openExternal(parsed.href);
             }
         } catch {
             event.preventDefault();
