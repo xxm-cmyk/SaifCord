@@ -103,7 +103,7 @@ async function loadAllBadges(noCache = false) {
 const badgeImage = (folder: string) =>
     `${SAIFCORD_BADGES}${encodeURIComponent(folder)}/${encodeURIComponent(folder.toLowerCase())}.png`;
 
-function isSaifCordBadgeHolder(userId: string) {
+function hasSaifCordTeamBadge(userId: string) {
     return Object.values(SaifCordBadges).some(entries => Boolean(entries[userId]));
 }
 
@@ -111,7 +111,7 @@ const SaifCordTeamBadge: ProfileBadge = {
     id: "saifcord_team_badges",
     get description() { return t("شارة فريق SaifCord", "SaifCord team badge"); },
     position: BadgePosition.START,
-    shouldShow: ({ userId }) => Object.values(SaifCordBadges).some(entries => Boolean(entries[userId])),
+    shouldShow: ({ userId }) => hasSaifCordTeamBadge(userId),
     component: ({ userId }: BadgeUserArgs) => (
         <>
             {Object.entries(SaifCordBadges).map(([folder, entries]) => {
@@ -260,7 +260,7 @@ export default definePlugin({
     },
 
     isSaifCordBadgeHolder(userId: string) {
-        return isSaifCordBadgeHolder(userId);
+        return hasSaifCordTeamBadge(userId);
     },
 
     getBadges(profile: BadgeUserArgs) {
