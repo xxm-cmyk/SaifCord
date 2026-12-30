@@ -3,19 +3,19 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { SAIFCORD_GUILD_ID, SAIFCORD_INVITE_URL } from "@utils/saifcordConstants";
-import { GuildStore, useStateFromStores } from "@webpack/common";
+import { SAIFCORD_INVITE_URL } from "@utils/saifcordConstants";
 
-export { SAIFCORD_GUILD_ID, SAIFCORD_INVITE_URL };
-
-/** Membership is read from Discord's live guild cache, never from a saved local flag. */
+/**
+ * SaifCord is now used locally without requiring membership in a Discord server.
+ * Keep the helper API so existing UI components remain compatible.
+ */
 export function isSaifCordMember(): boolean {
-    return GuildStore?.getGuild(SAIFCORD_GUILD_ID) != null;
+    return true;
 }
 
-/** Re-renders when Discord's guild store changes, including after joining or leaving. */
+/** Membership is no longer a runtime requirement. */
 export function useSaifCordMembership(): boolean {
-    return useStateFromStores([GuildStore], isSaifCordMember);
+    return true;
 }
 
 export function openSaifCordInvite(): void {
